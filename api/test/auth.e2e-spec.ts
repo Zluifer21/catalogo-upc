@@ -108,9 +108,13 @@ describe('Authentication (integration)', () => {
       });
       const inactive = await login(app, INACTIVE);
 
+      // Each response carries its own request id; everything else must match.
+      const withoutId = (body: object) => ({ ...body, requestId: undefined });
       for (const response of [wrongPassword, unknown, inactive]) {
         expect(response.status).toBe(401);
-        expect(response.body).toEqual(wrongPassword.body);
+        expect(withoutId(response.body as object)).toEqual(
+          withoutId(wrongPassword.body as object),
+        );
         expect(response.headers['set-cookie']).toBeUndefined();
       }
       expect((wrongPassword.body as { message: string }).message).toBe(

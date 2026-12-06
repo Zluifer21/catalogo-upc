@@ -1,9 +1,13 @@
 import type { INestApplication } from '@nestjs/common';
 import { ValidationPipe } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import { AUTH_CONFIG, type AuthConfig } from './auth/auth.constants';
+import { AllExceptionsFilter } from './common/all-exceptions.filter';
+import { isProduction } from './common/environment';
+import { requestIdMiddleware } from './common/request-id';
 
 /**
  * Shared by main.ts and the integration tests, so tests exercise exactly what runs.
@@ -15,6 +19,13 @@ export function configureApp(app: INestApplication): void {
   // from loopback, so the login rate limit applies per real client.
   (app as NestExpressApplication).set('trust proxy', 'loopback');
 
+  // First, so every response (errors included) carries the request id.
+  app.use(requestIdMiddleware);
+  app.useGlobalFilters(
+    new AllExceptionsFilter(
+      isProduction(app.get(ConfigService).get<string>('NODE_ENV')),
+    ),
+  );
   app.use(helmet());
   app.use(cookieParser());
   // A foreign origin gets no CORS headers at all, rather than the allowed one.
