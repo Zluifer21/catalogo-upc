@@ -2,9 +2,9 @@
 
 ## 1. Esqueleto de la API
 
-- [ ] 1.1 Crear la aplicación NestJS en `api/` con TypeScript y npm; verificar que `npm run build` y `npm test` terminan sin errores
-- [ ] 1.2 Agregar dependencias (`@nestjs/config`, `@nestjs/typeorm`, `typeorm`, `pg`, `csv-parse`, `bcryptjs`); verificar que `npm install` en limpio funciona sin compilación nativa
-- [ ] 1.3 Configurar la lectura de `../.env` y la conexión a PostgreSQL a partir de las variables `POSTGRES_*`, con `synchronize` desactivado; verificar que la aplicación se conecta con la base levantada por Docker y falla con mensaje claro si no está disponible
+- [x] 1.1 Crear la aplicación NestJS en `api/` con TypeScript y npm; verificar que `npm run build` y `npm test` terminan sin errores
+- [x] 1.2 Agregar dependencias (`@nestjs/config`, `@nestjs/typeorm`, `typeorm`, `pg`, `csv-parse`, `bcryptjs`); verificar que `npm install` en limpio funciona sin compilación nativa
+- [x] 1.3 Configurar la lectura de `../.env` y la conexión a PostgreSQL a partir de las variables `POSTGRES_*`, con `synchronize` desactivado; verificar que la aplicación se conecta con la base levantada por Docker y falla con mensaje claro si no está disponible
 
 ## 2. Modelo de datos y migraciones
 
