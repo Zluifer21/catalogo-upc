@@ -30,5 +30,6 @@ El lint del hook no corrige archivos para no cambiar nada durante el commit. Par
 ## Límites
 
 - Las validaciones se ejecutan sobre el árbol de trabajo, no solo sobre lo que está en el área de preparación (`git add`). Si hay cambios sin agregar, el resultado puede diferir de lo que se confirma.
+- Las pruebas de integración (`cd api && npm run test:e2e`) necesitan la base de datos levantada y no se ejecutan en el hook; se ejecutan al cerrar cada historia.
 - Un commit que solo toca documentación (`ia/`, `README.md`, etc.) no ejecuta validaciones de código.
 - En un caso excepcional se puede saltar el hook con `git commit --no-verify`. No es la práctica habitual y el motivo debería quedar explicado en el mensaje del commit.

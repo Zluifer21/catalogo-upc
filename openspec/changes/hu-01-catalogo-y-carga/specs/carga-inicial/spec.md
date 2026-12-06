@@ -115,11 +115,15 @@ El sistema SHALL crear al terminar la carga los usuarios `admin@prueba.local` co
 - **THEN** no se duplican ni se modifican
 
 ### Requirement: Fallos sin cargas parciales
-El sistema SHALL terminar con un código de salida distinto de cero y un mensaje claro cuando falte el CSV o la base de datos no esté disponible, y SHALL ejecutar la carga de forma atómica para no dejar datos a medias.
+El sistema SHALL terminar con un código de salida distinto de cero y un mensaje claro cuando falte el CSV, no tenga el encabezado esperado o la base de datos no esté disponible, y SHALL ejecutar la carga de forma atómica para no dejar datos a medias.
 
 #### Scenario: CSV ausente
 - **WHEN** se ejecuta la carga y el archivo CSV no existe
 - **THEN** el comando termina con error y un mensaje que indica la ruta esperada, y no se modifica la base de datos
+
+#### Scenario: Encabezado distinto
+- **WHEN** se ejecuta la carga con un archivo cuyo encabezado no coincide con las nueve columnas esperadas
+- **THEN** el comando termina con error y un mensaje que lista las columnas esperadas, y no se modifica la base de datos
 
 #### Scenario: Filas rechazadas
 - **WHEN** la carga termina con filas rechazadas o duplicadas

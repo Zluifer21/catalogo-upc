@@ -51,4 +51,7 @@ Esta documentación solo registra conversaciones y decisiones que ocurrieron de 
 | Filas 111 y 118 del CSV a cuarentena | Aceptado | No se adivinan datos |
 | UPC como `CHAR(12)` en lugar de numérico | Aceptado | Evita perder ceros a la izquierda y colisiones (D-08) |
 
+| Instalar `@nestjs/config` 12 y `@nestjs/typeorm` 12 junto con NestJS 11 | Modificado | Son solo ESM y no cargan desde CommonJS en Node 20 ni en Jest. Se detectó con la primera prueba de integración y se pasó a las líneas 4 y 11 (D-28) |
+| Rechazar las filas con valores que no caben en el modelo, para que no aborten la carga | Aceptado | Un valor largo habría hecho fallar toda la transacción en vez de ir a cuarentena |
+
 Esta tabla se amplía al cerrar cada historia.

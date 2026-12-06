@@ -20,7 +20,7 @@ No existe código todavía: este cambio crea la API desde cero. La base de datos
 
 **1. API independiente en `api/`, con npm.** El repositorio tendrá `api/` y, más adelante, `web/`. Sin workspaces: cada app gestiona sus dependencias, lo que simplifica los comandos del README. Alternativa descartada: monorepo con workspaces, por complejidad innecesaria para dos apps.
 
-**2. TypeORM con migraciones escritas a mano, `synchronize` desactivado.** Las migraciones son SQL explícito y revisable, y es donde viven los `CHECK` y las claves foráneas. El esquema nunca cambia solo al arrancar. Alternativa descartada: Prisma, porque obliga a un paso de generación extra y su soporte de `CHECK` es limitado.
+**2. TypeORM con migraciones escritas a mano, `synchronize` desactivado.** La API usa NestJS 11 en CommonJS, así que se emplean `@nestjs/config` 4 y `@nestjs/typeorm` 11; las versiones 12 son solo ESM y no cargan desde `require` en Node 20 (D-28). Las migraciones son SQL explícito y revisable, y es donde viven los `CHECK` y las claves foráneas. El esquema nunca cambia solo al arrancar. Alternativa descartada: Prisma, porque obliga a un paso de generación extra y su soporte de `CHECK` es limitado.
 
 **3. Configuración desde el `.env` raíz.** La API lee `../.env` con `@nestjs/config` y arma la conexión con las variables `POSTGRES_*` (`POSTGRES_HOST` por defecto `localhost`). No hay `DATABASE_URL`, para no duplicar la contraseña.
 
@@ -38,7 +38,7 @@ Los productos no guardan la categoría: se obtiene por la subcategoría. Alterna
 
 **6. Reglas de importación como funciones puras.** Un módulo `import-rules` con `normalizeRow` (espacios y mayúsculas) y `validateRow` (columnas, descripción, UPC, códigos, pertenencia, fechas, autores) que no toca la base de datos. Devuelven estado y motivos. Un servicio aparte aplica la deduplicación y persiste. No son validaciones de formulario: reciben una fila posicional con un número variable de columnas, comparan campos entre sí, acumulan todos los motivos y devuelven datos que se guardan en `import_rows`, no una excepción que se traduzca en un error 400. Las validaciones de entrada de la API (HU-02) usarán DTO con `ValidationPipe`. Esto permite cubrir cada escenario del spec con una prueba unitaria sin levantar NestJS.
 
-**7. Lectura del CSV tolerante.** `csv-parse` con `relax_column_count` y `bom`, para que una fila con columnas de más llegue a la validación y quede en cuarentena en lugar de abortar toda la carga. Se conserva el número de línea del archivo (la cabecera es la línea 1).
+**7. Lectura del CSV tolerante.** `csv-parse` con `relax_column_count` y `bom`, para que una fila con columnas de más llegue a la validación y quede en cuarentena en lugar de abortar toda la carga. Se conserva el número de línea del archivo (la cabecera es la línea 1), también cuando un campo entre comillas ocupa varias líneas. Antes de procesar filas se comprueba que el encabezado coincida con las nueve columnas esperadas: un archivo equivocado falla con un mensaje claro en lugar de rechazar todas sus filas.
 
 **8. Carga atómica en una transacción.** Todo, incluidos `import_runs` e `import_rows`, se ejecuta en una sola transacción; si algo falla, no queda nada. Las filas rechazadas no abortan: son un resultado esperado. Alternativa descartada: commit por fila, porque deja cargas parciales.
 
@@ -46,7 +46,7 @@ Los productos no guardan la categoría: se obtiene por la subcategoría. Alterna
 
 **10. Contraseñas con `bcryptjs`.** Implementación en JavaScript puro, sin compilación nativa, para que el evaluador instale sin `node-gyp` (D-07). Costo 10. Las credenciales iniciales se leen de `SEED_ADMIN_*` y `SEED_MANAGER_*` en el `.env`, son valores de desarrollo y no van escritas en el código. Alternativa descartada: `argon2`, por su dependencia nativa.
 
-**11. Comando de carga.** `npm run seed` arranca la aplicación NestJS sin servidor HTTP (contexto de aplicación), ejecuta la importación, imprime el resumen y termina con código 0, o distinto de 0 si falta el CSV o no hay base de datos. El CSV se lee de `IMPORT_CSV_PATH` (por defecto `../data/productos.csv`). Las migraciones se ejecutan aparte con `npm run migration:run`.
+**11. Comando de carga.** `npm run seed` arranca la aplicación NestJS sin servidor HTTP (contexto de aplicación), ejecuta la importación, imprime el resumen y termina con código 0, o distinto de 0 si falta el CSV o no hay base de datos. El CSV se lee de `IMPORT_CSV_PATH` (por defecto `data/productos.csv`); una ruta relativa se resuelve desde la raíz del repositorio, así el comando funciona igual sin importar desde qué carpeta se ejecute. Las pruebas de integración usan una base de datos temporal y se ejecutan con `npm run test:e2e` (D-29). Las migraciones se ejecutan aparte con `npm run migration:run`.
 
 **12. El CSV se versiona en `data/productos.csv`.** La carga lo necesita para ejecutarse y el evaluador debe poder reproducirla sin pasos manuales.
 

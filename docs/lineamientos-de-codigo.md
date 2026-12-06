@@ -47,7 +47,8 @@ Las reglas de importación son funciones puras porque no validan un formulario: 
 - La configuración se lee desde la capa `config/` y desde los puntos de arranque; el resto del código recibe valores ya validados.
 - Las excepciones HTTP (`NotFoundException`, `ConflictException`) se lanzan en la capa HTTP, no en las reglas de dominio.
 - El esquema solo cambia mediante migraciones; `synchronize` permanece desactivado.
-- Pruebas unitarias para la lógica pura; `Test.createTestingModule` para lo que depende de la inyección de NestJS.
+- Pruebas unitarias para la lógica pura; `Test.createTestingModule` para lo que depende de la inyección de NestJS; pruebas de integración contra PostgreSQL real, en una base temporal, para lo que solo la base puede garantizar (`npm run test:e2e`).
+- Las dependencias de NestJS se eligen de la línea que corresponde a la versión instalada y se comprueba su formato de módulo (CommonJS o ESM) antes de adoptarlas (D-28).
 
 ## Revisión antes de integrar cada historia
 

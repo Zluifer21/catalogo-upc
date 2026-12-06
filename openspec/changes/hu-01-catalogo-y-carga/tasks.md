@@ -21,12 +21,12 @@
 
 ## 4. Carga y comando `seed`
 
-- [ ] 4.1 Implementar la lectura del CSV tolerante (BOM, número de línea, columnas variables); verificar que la fila con columnas de más llega a la validación sin abortar la carga
-- [ ] 4.2 Implementar el servicio de importación en una transacción: `import_runs`, `import_rows` y altas con `ON CONFLICT DO NOTHING` de categorías, subcategorías y productos; verificar sobre una base vacía que quedan 5 categorías, 17 subcategorías, 107 productos y 120 registros de importación
-- [ ] 4.3 Crear los usuarios `admin` y `manager` con `bcryptjs`, leyendo `SEED_*` del `.env` y agregando esas variables al `.env`; verificar con `psql` que existen con su rol y que la contraseña guardada es un hash
-- [ ] 4.4 Implementar el comando `npm run seed` con resumen, lista de filas rechazadas o duplicadas con su motivo y códigos de salida; verificar que sobre una base vacía imprime 120 leídas, 107 cargadas, 2 duplicadas y 11 rechazadas
-- [ ] 4.5 Verificar la idempotencia: una segunda ejecución no crea nada y marca las filas como ya existentes, y un producto editado a mano conserva sus valores
-- [ ] 4.6 Verificar los fallos: con `IMPORT_CSV_PATH` apuntando a un archivo inexistente el comando termina con error, mensaje claro y la base sin cambios
+- [x] 4.1 Implementar la lectura del CSV tolerante (BOM, número de línea, columnas variables y comprobación del encabezado); verificar que la fila con columnas de más llega a la validación sin abortar la carga
+- [x] 4.2 Implementar el servicio de importación en una transacción: `import_runs`, `import_rows` y altas con `ON CONFLICT DO NOTHING` de categorías, subcategorías y productos; verificar sobre una base vacía que quedan 5 categorías, 17 subcategorías, 107 productos y 120 registros de importación
+- [x] 4.3 Crear los usuarios `admin` y `manager` con `bcryptjs`, leyendo `SEED_*` del `.env` y agregando esas variables al `.env`; verificar con `psql` que existen con su rol y que la contraseña guardada es un hash
+- [x] 4.4 Implementar el comando `npm run seed` con resumen, lista de filas rechazadas o duplicadas con su motivo y códigos de salida; verificar que sobre una base vacía imprime 120 leídas, 107 cargadas, 2 duplicadas y 11 rechazadas
+- [x] 4.5 Verificar la idempotencia: una segunda ejecución no crea nada y marca las filas como ya existentes, y un producto editado a mano conserva sus valores
+- [x] 4.6 Verificar los fallos: con `IMPORT_CSV_PATH` apuntando a un archivo inexistente el comando termina con error, mensaje claro y la base sin cambios
 
 ## 5. Datos y documentación
 
