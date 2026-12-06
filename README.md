@@ -89,7 +89,7 @@ La carga crea dos usuarios con las credenciales de ejemplo definidas en `.env` (
 
 ## Autenticación
 
-La API protege todas sus rutas: solo `POST /auth/login` y `POST /auth/logout` son públicas. Una ruta nueva exige sesión sin configurar nada adicional.
+La API protege todas sus rutas: solo `POST /auth/login`, `POST /auth/logout` y `GET /health` son públicas. Una ruta nueva exige sesión sin configurar nada adicional.
 
 ### Levantar la aplicación
 
@@ -323,6 +323,27 @@ docker compose --profile app stop api
 
 La API del contenedor y la que se ejecuta con `npm` en el equipo usan el mismo puerto (`API_PORT`); no se levantan a la vez, o se cambia el puerto en `.env`. El contenedor usa `NODE_ENV=production`, de modo que los errores inesperados no muestran detalle técnico, y se detiene en un par de segundos porque un proceso `init` reenvía la señal de parada a la API.
 
+## Documentación de la API (Swagger)
+
+La API se describe con OpenAPI y se puede explorar y probar desde el navegador, sin herramientas externas.
+
+| Dirección (API en `localhost:3000`) | Qué es |
+|---|---|
+| `http://localhost:3000/docs` | Interfaz interactiva de Swagger |
+| `http://localhost:3000/docs-json` | El documento OpenAPI 3 en JSON, para importarlo en Postman o generar clientes |
+
+Cómo probarla:
+
+1. Levantar la API (`cd api && npm run start:dev`) y abrir `http://localhost:3000/docs`.
+2. Abrir `POST /auth/login`, pulsar **Try it out** y **Execute** con el ejemplo (`admin@prueba.local`). La sesión queda en la cookie `access_token` del navegador y las demás operaciones ya la usan; con `manager@prueba.local` se comprueba que las escrituras responden 403.
+3. Como alternativa, copiar el `accessToken` de la respuesta y pegarlo en **Authorize**, en el esquema `bearer`.
+
+La interfaz añade sola la cabecera `X-Requested-With` a las operaciones que modifican datos (la defensa CSRF de la API la exige) y, mientras la documentación está publicada, la API acepta el origen desde el que se sirve (`http://localhost:3000`), además del de la web, y cada operación indica si es pública, si necesita sesión o el rol `admin`, y qué errores puede devolver.
+
+La documentación se publica solo con `NODE_ENV=development` o `NODE_ENV=test` (el valor del `.env` de desarrollo): con cualquier otro valor, o sin él, `/docs` y `/docs-json` responden 404. Es el mismo criterio que el detalle de los errores, y evita publicar sin sesión el mapa completo de la API. Por eso el contenedor del perfil `app`, que usa `NODE_ENV=production`, no la expone.
+
+El documento se genera del propio código y las pruebas de integración lo validan: es OpenAPI válido, cada ruta registrada está documentada, la seguridad y el rol exigido de cada operación son los reales, los modelos coinciden con las respuestas reales y no contiene secretos.
+
 ## Pruebas y calidad
 
 Desde `api/`:
@@ -343,7 +364,7 @@ Para ejecutar lint, tipos, pruebas y la validación de las especificaciones ante
 
 | Ruta | Contenido |
 |---|---|
-| `api/` | API en NestJS: autenticación, productos y categorías, salud, entidades, migraciones y la carga inicial (con su `Dockerfile`) |
+| `api/` | API en NestJS: autenticación, productos y categorías, salud, documentación OpenAPI, entidades, migraciones y la carga inicial (con su `Dockerfile`) |
 | `web/` | Aplicación en Next.js: sesión y pantallas de productos |
 | `data/` | CSV con el catálogo inicial |
 | `docs/` | Lineamientos de código (Clean Code y SOLID) |

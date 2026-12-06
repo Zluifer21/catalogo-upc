@@ -6,14 +6,16 @@ import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import { AUTH_CONFIG, type AuthConfig } from './auth/auth.constants';
 import { AllExceptionsFilter } from './common/all-exceptions.filter';
-import { showsErrorDetails } from './common/environment';
+import { exposesApiDocs, showsErrorDetails } from './common/environment';
 import { requestIdMiddleware } from './common/request-id';
+import { setupDocs } from './docs/setup-docs';
 
 /**
  * Shared by main.ts and the integration tests, so tests exercise exactly what runs.
  */
 export function configureApp(app: INestApplication): void {
   const config = app.get<AuthConfig>(AUTH_CONFIG);
+  const nodeEnv = app.get(ConfigService).get<string>('NODE_ENV');
 
   // Behind the Next.js proxy on the same machine: trust X-Forwarded-For only
   // from loopback, so the login rate limit applies per real client.
@@ -21,11 +23,7 @@ export function configureApp(app: INestApplication): void {
 
   // First, so every response (errors included) carries the request id.
   app.use(requestIdMiddleware);
-  app.useGlobalFilters(
-    new AllExceptionsFilter(
-      !showsErrorDetails(app.get(ConfigService).get<string>('NODE_ENV')),
-    ),
-  );
+  app.useGlobalFilters(new AllExceptionsFilter(!showsErrorDetails(nodeEnv)));
   app.use(helmet());
   app.use(cookieParser());
   // A foreign origin gets no CORS headers at all, rather than the allowed one.
@@ -45,4 +43,7 @@ export function configureApp(app: INestApplication): void {
       stopAtFirstError: true,
     }),
   );
+
+  // The API contract is public while published: only in development and test.
+  if (exposesApiDocs(nodeEnv)) setupDocs(app);
 }
