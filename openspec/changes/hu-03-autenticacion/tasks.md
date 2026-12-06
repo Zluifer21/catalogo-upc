@@ -2,7 +2,7 @@
 
 ## 1. Dependencias y configuración
 
-- [ ] 1.1 Instalar en la API `@nestjs/jwt`, `@nestjs/throttler`, `helmet`, `cookie-parser`, `class-validator`, `class-transformer` y `@types/cookie-parser`; verificar que todas son CommonJS, que `npm ci` en limpio funciona y que la auditoría de producción no reporta vulnerabilidades
+- [x] 1.1 Instalar en la API `@nestjs/jwt`, `@nestjs/throttler`, `helmet`, `cookie-parser`, `class-validator`, `class-transformer` y `@types/cookie-parser`; verificar que todas son CommonJS, que `npm ci` en limpio funciona y que la auditoría de producción no reporta vulnerabilidades
 - [ ] 1.2 Crear la lectura y validación de la configuración de autenticación (`JWT_SECRET` de al menos 32 caracteres, `JWT_EXPIRES_IN`, `COOKIE_SECURE`, `CORS_ORIGIN`, `LOGIN_RATE_LIMIT`, `LOGIN_RATE_WINDOW_SECONDS`) como función pura con pruebas Jest, y agregar las variables nuevas al `.env`; verificar que la API no arranca con un secreto débil
 
 ## 2. Tokens y credenciales
