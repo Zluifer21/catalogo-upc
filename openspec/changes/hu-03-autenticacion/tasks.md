@@ -7,8 +7,8 @@
 
 ## 2. Tokens y credenciales
 
-- [ ] 2.1 Implementar el servicio de tokens (emitir y verificar HS256 con `sub`, `role`, `iat`, `exp` y `jti`, fijando el algoritmo) con pruebas Jest de los escenarios: token válido, firma alterada, algoritmo `none`, otro secreto, expirado
-- [ ] 2.2 Implementar la verificación de credenciales con `bcryptjs` (hash ficticio para el usuario inexistente, usuario desactivado como inválido) con pruebas Jest; verificar que el mensaje es el mismo en los tres casos
+- [x] 2.1 Implementar el servicio de tokens (emitir y verificar HS256 con `sub`, `role`, `iat`, `exp` y `jti`, fijando el algoritmo) con pruebas Jest de los escenarios: token válido, firma alterada, algoritmo `none`, otro secreto, expirado
+- [x] 2.2 Implementar la verificación de credenciales con `bcryptjs` (hash ficticio para el usuario inexistente, usuario desactivado como inválido) con pruebas Jest; verificar que el mensaje es el mismo en los tres casos
 
 ## 3. Endpoints, guard y endurecimiento
 
