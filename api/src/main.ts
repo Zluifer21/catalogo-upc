@@ -2,11 +2,13 @@ import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { describeStartupError } from './common/startup-error';
+import { configureApp } from './configure-app';
 
 async function bootstrap() {
   // abortOnError: false lets startup failures reach the catch below
   // instead of Nest printing a raw stack trace and aborting.
   const app = await NestFactory.create(AppModule, { abortOnError: false });
+  configureApp(app);
   const port = app.get(ConfigService).get<number>('API_PORT') ?? 3000;
   await app.listen(port);
 }

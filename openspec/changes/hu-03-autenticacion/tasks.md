@@ -3,7 +3,7 @@
 ## 1. Dependencias y configuración
 
 - [x] 1.1 Instalar en la API `@nestjs/jwt`, `@nestjs/throttler`, `helmet`, `cookie-parser`, `class-validator`, `class-transformer` y `@types/cookie-parser`; verificar que todas son CommonJS, que `npm ci` en limpio funciona y que la auditoría de producción no reporta vulnerabilidades
-- [ ] 1.2 Crear la lectura y validación de la configuración de autenticación (`JWT_SECRET` de al menos 32 caracteres, `JWT_EXPIRES_IN`, `COOKIE_SECURE`, `CORS_ORIGIN`, `LOGIN_RATE_LIMIT`, `LOGIN_RATE_WINDOW_SECONDS`) como función pura con pruebas Jest, y agregar las variables nuevas al `.env`; verificar que la API no arranca con un secreto débil
+- [x] 1.2 Crear la lectura y validación de la configuración de autenticación (`JWT_SECRET` de al menos 32 caracteres, `JWT_EXPIRES_IN`, `COOKIE_SECURE`, `CORS_ORIGIN`, `LOGIN_RATE_LIMIT`, `LOGIN_RATE_WINDOW_SECONDS`) como función pura con pruebas Jest, y agregar las variables nuevas al `.env`; verificar que la API no arranca con un secreto débil
 
 ## 2. Tokens y credenciales
 
@@ -12,10 +12,10 @@
 
 ## 3. Endpoints, guard y endurecimiento
 
-- [ ] 3.1 Implementar `POST /auth/login`, `POST /auth/logout` y `GET /auth/me` con su DTO validado y la cookie con sus atributos; verificar con `curl` el login, la cookie y el logout contra la base levantada
-- [ ] 3.2 Implementar el guard global de sesión con `@Public()` y `@CurrentUser()`, que acepta `Authorization: Bearer` o la cookie, revalida al usuario en la base y toma el rol de la base; verificar con una ruta de prueba protegida y una pública
-- [ ] 3.3 Implementar el guard CSRF (`X-Requested-With` y `Origin`) con pruebas Jest de sus escenarios
-- [ ] 3.4 Implementar `configureApp` (`helmet`, `cookie-parser`, `ValidationPipe`, CORS con credenciales para `CORS_ORIGIN`, `trust proxy` en `loopback`) y el límite de intentos del login; usarla en `main.ts`; verificar con `curl -I` las cabeceras y el 429 tras superar el límite
+- [x] 3.1 Implementar `POST /auth/login`, `POST /auth/logout` y `GET /auth/me` con su DTO validado y la cookie con sus atributos; verificar con `curl` el login, la cookie y el logout contra la base levantada
+- [x] 3.2 Implementar el guard global de sesión con `@Public()` y `@CurrentUser()`, que acepta `Authorization: Bearer` o la cookie, revalida al usuario en la base y toma el rol de la base; verificar con una ruta de prueba protegida y una pública
+- [x] 3.3 Implementar el guard CSRF (`X-Requested-With` y `Origin`) con pruebas Jest de sus escenarios
+- [x] 3.4 Implementar `configureApp` (`helmet`, `cookie-parser`, `ValidationPipe`, CORS con credenciales para `CORS_ORIGIN`, `trust proxy` en `loopback`) y el límite de intentos del login; usarla en `main.ts`; verificar con `curl -I` las cabeceras y el 429 tras superar el límite
 
 ## 4. Pruebas de integración de la API
 
