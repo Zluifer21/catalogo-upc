@@ -8,8 +8,8 @@
 
 ## 2. Servicio de la API en Docker Compose
 
-- [ ] 2.1 Crear `api/Dockerfile` en dos etapas y `api/.dockerignore`; verificar que `docker build` termina, que la imagen no incluye `node_modules` de desarrollo ni el `.env`, y que el contenedor arranca
-- [ ] 2.2 Agregar el servicio `api` al perfil `app` con `env_file`, `POSTGRES_HOST=db`, `NODE_ENV=production`, `depends_on` de la base sana y el healthcheck sobre `/health`; verificar que `docker compose config` valida, que `up -d` sin perfil solo levanta la base, que con el perfil el servicio llega a `healthy`, que `/health` responde 200 en el puerto publicado y que pasa a `unhealthy` al detener la base
+- [x] 2.1 Crear `api/Dockerfile` en dos etapas y `api/.dockerignore`; verificar que `docker build` termina, que la imagen no incluye `node_modules` de desarrollo ni el `.env`, y que el contenedor arranca
+- [x] 2.2 Agregar el servicio `api` al perfil `app` con `env_file`, `POSTGRES_HOST=db`, `NODE_ENV=production`, `depends_on` de la base sana y el healthcheck sobre `/health`; verificar que `docker compose config` valida, que `up -d` sin perfil solo levanta la base, que con el perfil el servicio llega a `healthy`, que `/health` responde 200 en el puerto publicado y que pasa a `unhealthy` al detener la base
 
 ## 3. Documentación
 
