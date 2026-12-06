@@ -72,3 +72,5 @@ Esta tabla se amplía al cerrar cada historia.
 | Listado como arreglo completo | Descartado | Se pagina en el servidor y el aviso de UPC duplicado consulta por `?upcCode=` (D-42) |
 | Mostrar siempre el detalle técnico de un error inesperado | Modificado | Solo fuera de producción y sin traza; siempre con `requestId` (D-47) |
 | Implementar HU-04 como funcionalidad nueva | Modificado | Ya estaba cubierta por HU-02; el orquestador eligió una historia de verificación: matrices de permisos por tabla, sin código funcional nuevo (D-53) |
+| Cumplir el healthcheck de HU-E2 haciendo que la API corra siempre en Docker | Modificado | Cambiaría el arranque documentado; se agrega como servicio opcional en el perfil `app` (D-55) |
+| Usar `@nestjs/terminus` para el endpoint de salud | Descartado | Con una sola dependencia, una consulta con tope de tiempo es menos código y menos superficie (D-54) |
