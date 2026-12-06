@@ -2,9 +2,9 @@
 
 ## 1. Endpoint de salud
 
-- [ ] 1.1 Implementar el servicio de salud (consulta mínima con tiempo máximo de 2 segundos y registro del motivo con el `requestId`), el controlador `GET /health` público y su módulo, y registrarlo en la aplicación; verificar con pruebas Jest del servicio: base sana, consulta que falla y consulta que no termina, sin dejar temporizadores abiertos
-- [ ] 1.2 Escribir las pruebas de integración de los escenarios de `salud-de-la-api`: 200 sin sesión y con token inválido, cuerpo exacto, métodos distintos de `GET`, 503 con la conexión cerrada sin detalles en el cuerpo ni en desarrollo, y registro del motivo con el `requestId`; verificar que pasan
-- [ ] 1.3 Verificar que las pruebas detectan fallos reales rompiendo a propósito la ruta pública, el tiempo máximo, la ocultación del detalle y el código 503, y restaurando el código después
+- [x] 1.1 Implementar el servicio de salud (consulta mínima con tiempo máximo de 2 segundos y registro del motivo con el `requestId`), el controlador `GET /health` público y su módulo, y registrarlo en la aplicación; verificar con pruebas Jest del servicio: base sana, consulta que falla y consulta que no termina, sin dejar temporizadores abiertos
+- [x] 1.2 Escribir las pruebas de integración de los escenarios de `salud-de-la-api`: 200 sin sesión y con token inválido, cuerpo exacto, métodos distintos de `GET`, 503 con la conexión cerrada sin detalles en el cuerpo ni en desarrollo, y registro del motivo con el `requestId`; verificar que pasan
+- [x] 1.3 Verificar que las pruebas detectan fallos reales rompiendo a propósito la ruta pública, el tiempo máximo, la ocultación del detalle y el código 503, y restaurando el código después
 
 ## 2. Servicio de la API en Docker Compose
 
