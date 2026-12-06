@@ -158,7 +158,9 @@ Se aplicaron estas decisiones de seguridad en lugar de lo que describe el enunci
 - Un token emitido antes de cerrar sesión sigue siendo válido hasta que expire si alguien lo conservó (por ejemplo, copiado para `Authorization: Bearer`). El cierre borra la cookie, no revoca el token. Como el usuario se revalida en cada petición, desactivar al usuario sí lo bloquea de inmediato (D-33).
 - Los criterios de HU-03 sobre productos y categorías (401 sin token) y sobre el rol `manager` (403) se prueban aquí con rutas de prueba. Se cierran sobre los endpoints reales en HU-02 y HU-04.
 - La política de contenido de la web admite `'unsafe-inline'` en scripts, porque Next.js emite scripts en línea sin nonces.
-- Los valores de `.env` (incluido `JWT_SECRET`) son públicos y solo sirven para desarrollo.
+- El límite de intentos de login es por dirección, sin límite adicional por cuenta, y la API solo confía en `X-Forwarded-For` cuando la petición llega desde la propia máquina. Está pensado para la web y la API en un mismo equipo; con contenedores o equipos separados habría que configurar el proxy de confianza y añadir un límite por cuenta.
+- `CORS_ORIGIN` debe coincidir con la dirección que se abre en el navegador (`localhost` y `127.0.0.1` cuentan como orígenes distintos). La API lo normaliza al arrancar y no arranca si no es una dirección `http` o `https`; `COOKIE_SECURE` solo admite `true` o `false`.
+- Los valores de `.env` (incluido `JWT_SECRET`) son públicos y solo sirven para desarrollo. El servidor web solo recibe `WEB_PORT` y `API_URL`; nunca el secreto ni las contraseñas.
 
 ## Pruebas y calidad
 

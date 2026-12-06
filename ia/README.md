@@ -62,6 +62,7 @@ Esta documentación solo registra conversaciones y decisiones que ocurrieron de 
 
 | Cabeceras CORS solo para el origen configurado (HU-03) | Modificado | La primera versión con `origin` fijo respondía con el origen permitido también a otros sitios; se detectó con `curl` y se cambió por una función (D-37) |
 | Verificar el Front con pruebas de componentes en jsdom (HU-03) | Aceptado | No había navegador integrado en la sesión; se validaron con mutaciones y el recorrido en navegador real queda como paso manual (D-39) |
+| Revisión con `/code-review high` antes de unir HU-03 | Aceptado | Encontró 10 hallazgos (1 importante y 9 menores). Se resolvieron 8: el correo del `seed` se guarda en minúsculas como lo busca el login, el hash ficticio se calcula al cargar, `COOKIE_SECURE` y `CORS_ORIGIN` se validan al arrancar, el logout fallido ya no aparenta cerrar la sesión, el servidor web solo recibe `WEB_PORT` y `API_URL` y `seed` ya no exige `JWT_SECRET`. Se descartaron 2 y se documentaron como límites (D-41) |
 | Revisión con `/code-review high` antes de unir HU-01 | Aceptado | Encontró 7 hallazgos (4 importantes y 3 menores) y se resolvieron todos: números de línea con CRLF, categoría ambigua, carácter nulo, comillas sueltas, configuración de usuarios fuera de la transacción, mensaje cuando faltan las migraciones y parámetros `readonly` |
 
 Esta tabla se amplía al cerrar cada historia.
