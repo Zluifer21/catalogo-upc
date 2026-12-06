@@ -1,6 +1,6 @@
 # Catálogo de productos UPC
 
-Aplicación full-stack para administrar un catálogo de productos identificados por código UPC: API en NestJS, interfaz en Next.js y base de datos PostgreSQL. Este documento cubre lo disponible hasta ahora (la base de datos, el modelo, la carga inicial y la autenticación) y se amplía con cada historia de usuario.
+Aplicación full-stack para administrar un catálogo de productos identificados por código UPC: API en NestJS, interfaz en Next.js y base de datos PostgreSQL. Incluye las cuatro historias obligatorias (catálogo y carga inicial, CRUD de productos, autenticación y vista del rol manager) y los extras de pruebas, salud y selects dependientes, además de la documentación interactiva de la API.
 
 ## Requisitos
 
@@ -30,6 +30,8 @@ npm run seed
 Después, para usar la aplicación, se levantan la API y la web en dos terminales (ver [Autenticación](#autenticación)).
 
 No hace falta crear ni editar ningún archivo de configuración: el archivo `.env` está incluido en el repositorio con valores solo de desarrollo (D-18). Si algún puerto está ocupado, se cambia en ese archivo (`POSTGRES_PORT`, `ADMINER_PORT`).
+
+Una vez en marcha: la aplicación está en `http://localhost:3001` y la documentación interactiva de la API en `http://localhost:3000/docs` (ver [Documentación de la API](#documentación-de-la-api-swagger)).
 
 ## Base de datos
 
@@ -359,6 +361,46 @@ Desde `api/`:
 Desde `web/` están `npm run lint:check`, `npm run typecheck`, `npm test` (pruebas del cliente HTTP, la sesión y las pantallas de productos con una API simulada) y `npm run build`.
 
 Para ejecutar lint, tipos, pruebas y la validación de las especificaciones antes de cada commit, se activa el hook versionado una sola vez: `git config core.hooksPath .githooks` (ver `.githooks/README.md`).
+
+## Historias de usuario y trazabilidad
+
+Cada historia se trabajó en su propia rama, con una especificación de OpenSpec (`openspec/changes/<cambio>/`), commits pequeños con los trailers `Change`, `Spec` y `Decision`, y una unión a `main` con `merge --no-ff`: `git log --first-parent main` muestra una línea por historia. Cada una tiene su informe de verificación en `ia/verificaciones/`, que recorre sus escenarios uno por uno con la evidencia.
+
+| Historia | Especificación | Rama | Pruebas principales | Verificación |
+|---|---|---|---|---|
+| HU-01 Catálogo y carga inicial | `catalogo`, `carga-inicial` | `change/HU-01-catalogo-y-carga` | `api/src/import/**`, `api/test/catalog.e2e-spec.ts`, `api/test/import.e2e-spec.ts` | `ia/verificaciones/HU-01.md` |
+| HU-03 Autenticación | `autenticacion`, `sesion-web` | `change/HU-03-autenticacion` | `api/test/auth.e2e-spec.ts`, `api/src/auth/**`, `web/tests/session-flow.spec.tsx` | `ia/verificaciones/HU-03.md` |
+| HU-02 CRUD de productos | `productos-api`, `productos-web` | `change/HU-02-crud-productos` | `api/test/products.e2e-spec.ts`, `api/src/products/**`, `web/tests/product-*.spec.tsx` | `ia/verificaciones/HU-02.md` |
+| HU-04 Vista del rol manager | `permisos-por-rol` | `change/HU-04-vista-manager` | `api/test/permissions.e2e-spec.ts`, `web/tests/role-screens.spec.tsx` | `ia/verificaciones/HU-04.md` |
+| HU-E2 Monitoreo de salud | `salud-de-la-api` | `change/HU-E2-salud` | `api/test/health.e2e-spec.ts`, `api/src/health/**` | `ia/verificaciones/HU-E2.md` |
+| Documentación Swagger (adicional) | `documentacion-api` | `change/docs-swagger` | `api/test/docs.e2e-spec.ts`, `api/test/docs-contract.e2e-spec.ts` | `ia/verificaciones/swagger.md` |
+
+### Extras
+
+- **HU-E1 · Pruebas automatizadas con Jest.** Se ejecutan con un comando por aplicación (`npm test` y `npm run test:e2e` en `api/`, `npm test` en `web/`; ver [Pruebas y calidad](#pruebas-y-calidad)) y cubren lo que pide la historia: campos obligatorios (`api/src/products/dto/dto.spec.ts` y `products.e2e-spec.ts`), UPC único (409 en `products.e2e-spec.ts` y restricción en `catalog.e2e-spec.ts`), login (`auth.e2e-spec.ts`) y permisos por rol (`permissions.e2e-spec.ts`). Se escribieron junto con cada historia, y se comprobó con mutaciones (romper el código a propósito) que las pruebas detectan fallos reales.
+- **HU-E2 · Salud.** Ver [Salud de la API](#salud-de-la-api).
+- **HU-E3 · Selección dependiente Categoría → Subcategoría.** Llegó con el formulario de productos (HU-02): al cambiar la categoría se recargan las subcategorías (`GET /categories/:code/subcategories`) y se limpia la selección anterior. Lo prueba `web/tests/product-form.spec.tsx` («offers only the subcategories of the chosen category and clears the previous choice»); el filtro del listado se comporta igual.
+
+## Supuestos y desviaciones del enunciado
+
+El enunciado se siguió al pie de la letra salvo donde chocaba con la seguridad o con la integridad de los datos. Cada punto tiene su decisión razonada en `ia/decisiones.md`:
+
+| Tema | Qué se hizo | Decisión |
+|---|---|---|
+| Secreto del JWT | La API firma y valida con su propio secreto de `.env`; el encabezado `X-Jwt-Secret` del enunciado se ignora | D-01 |
+| Login y borrado por `GET` | No existen: el login es solo `POST /auth/login` y el borrado solo `DELETE /products/:id`, porque una operación con efectos no debe poder dispararse con un enlace | D-03, D-04 |
+| Almacén de la sesión | Cookie `HttpOnly`, no `localStorage`; el token también se acepta como `Authorization: Bearer` para curl y Postman, y la respuesta del login lo incluye para ese uso | D-02, D-05, D-32 |
+| Filas dudosas del CSV | No se pierden ni se adivinan: cada fila queda en `import_rows` con su estado, y las 11 inválidas (UPC mal formado, descripción vacía, columnas de más, fechas imposibles…) quedan rechazadas con su motivo; de 120 filas, 107 se cargan y 2 son duplicadas | D-11, D-12, D-19, D-21 |
+| UPC | Texto de 12 dígitos con `CHECK` en la base de datos, único; nunca se corrige un UPC mal formado | D-08, D-21 |
+| Autor y fechas | Los fija el servidor con el usuario de la sesión; se rechazan si el cliente los envía | D-09, D-45, D-46 |
+| Errores | Detalle técnico solo con `NODE_ENV` `development` o `test`; en cualquier otro caso, un mensaje genérico y un `requestId` para rastrear | D-10, D-47 |
+| Contraseñas de ejemplo | Las del enunciado, guardadas como hash y declaradas como solo para desarrollo | D-07 |
+| `.env` en el repositorio | Se versiona con valores solo de desarrollo para que todo arranque sin configurar nada; en producción se reemplaza | D-18 |
+| Cambios de OpenSpec | No se archivan: quedan en `openspec/changes/` como evidencia del trabajo de cada historia | D-30 |
+
+## Uso de la IA
+
+El trabajo se hizo con Claude Code dirigido por el autor: la IA propuso y ejecutó; el autor aprobó cada propuesta, cada commit y cada unión a `main`. La carpeta `ia/` guarda el rastro completo: `ia/README.md` (modelo de trabajo y tabla de propuestas de la IA aceptadas, modificadas o descartadas), `ia/decisiones.md` (decisiones con su motivo y alternativas), `ia/prompts/`, `ia/planes/` e `ia/verificaciones/`. Antes de unir cada historia se ejecutó una revisión de código (`/code-review high`) y se resolvieron sus hallazgos.
 
 ## Estructura
 
