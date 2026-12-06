@@ -51,6 +51,11 @@ Esta documentación solo registra conversaciones y decisiones que ocurrieron de 
 | Filas 111 y 118 del CSV a cuarentena | Aceptado | No se adivinan datos |
 | UPC como `CHAR(12)` en lugar de numérico | Aceptado | Evita perder ceros a la izquierda y colisiones (D-08) |
 
+| Una subcategoría pertenece a la categoría cuyo código es su prefijo (`LAC-LEC` → `LAC`) | Aceptado | El CSV no trae la relación; se verificó en las 120 filas y solo una la viola. Se descartó inferirla por mayoría de filas, que es más compleja y puede aprobar datos incorrectos (D-19) |
+| Los productos que ya existen no se sobrescriben al repetir la carga | Aceptado | Respeta las ediciones hechas luego desde el CRUD (D-20) |
+| Guardar las contraseñas con `bcryptjs` | Aceptado | JavaScript puro: el evaluador instala sin compilar binarios nativos (D-23) |
+| Versionar `data/productos.csv` | Aceptado | La carga lo necesita y el evaluador la reproduce sin pasos manuales (D-22) |
+| Guardar `added_by` y `modified_by` como texto y no como clave foránea a `users` | Aceptado | Los autores del CSV no son usuarios de la aplicación; una clave foránea rechazaría todas las filas (D-26) |
 | Instalar `@nestjs/config` 12 y `@nestjs/typeorm` 12 junto con NestJS 11 | Modificado | Son solo ESM y no cargan desde CommonJS en Node 20 ni en Jest. Se detectó con la primera prueba de integración y se pasó a las líneas 4 y 11 (D-28) |
 | Rechazar las filas con valores que no caben en el modelo, para que no aborten la carga | Aceptado | Un valor largo habría hecho fallar toda la transacción en vez de ir a cuarentena |
 

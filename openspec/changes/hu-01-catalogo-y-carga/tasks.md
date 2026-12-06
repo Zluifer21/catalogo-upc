@@ -30,9 +30,9 @@
 
 ## 5. Datos y documentación
 
-- [ ] 5.1 Incluir `data/productos.csv` en el repositorio; verificar que el comando lo encuentra con la ruta por defecto
-- [ ] 5.2 Documentar en el README el arranque de la base, las migraciones y el comando de carga con sus credenciales de ejemplo; verificar que los comandos documentados funcionan tal como están escritos desde cero (`docker compose down -v`, `up`, migrar y cargar)
-- [ ] 5.3 Registrar en `ia/decisiones.md` las decisiones nuevas del diseño (pertenencia por prefijo, productos existentes no se sobrescriben, `bcryptjs` y CSV versionado) y actualizar `ia/README.md` y el plan; verificar que cada decisión tiene su ID y motivo
+- [x] 5.1 Incluir `data/productos.csv` en el repositorio; verificar que el comando lo encuentra con la ruta por defecto
+- [x] 5.2 Documentar en el README el arranque de la base, las migraciones y el comando de carga con sus credenciales de ejemplo; verificar que los comandos documentados funcionan tal como están escritos desde cero (`docker compose down -v`, `up`, migrar y cargar)
+- [x] 5.3 Registrar en `ia/decisiones.md` las decisiones nuevas del diseño (pertenencia por prefijo, productos existentes no se sobrescriben, `bcryptjs` y CSV versionado) y actualizar `ia/README.md` y el plan; verificar que cada decisión tiene su ID y motivo
 
 ## 6. Cierre de la historia
 
