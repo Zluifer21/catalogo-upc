@@ -7,8 +7,8 @@
 
 ## 2. Errores y control por rol
 
-- [ ] 2.1 Implementar el middleware del identificador de petición, la lectura de `NODE_ENV` y el filtro global de excepciones con el formato `{ statusCode, message, error, requestId }`, y registrarlos en `configureApp`; verificar con pruebas Jest de los escenarios del spec (error de validación, inesperado fuera y dentro de producción, identificador del cliente válido e inválido) y con `curl` contra la API
-- [ ] 2.2 Implementar `@Roles()` y el `RolesGuard` global, ejecutado después del guard de sesión; verificar con pruebas Jest de los casos: sin `@Roles` solo exige sesión, rol permitido, rol no permitido (403) y ruta pública
+- [x] 2.1 Implementar el middleware del identificador de petición, la lectura de `NODE_ENV` y el filtro global de excepciones con el formato `{ statusCode, message, error, requestId }`, y registrarlos en `configureApp`; verificar con pruebas Jest de los escenarios del spec (error de validación, inesperado fuera y dentro de producción, identificador del cliente válido e inválido) y con `curl` contra la API
+- [x] 2.2 Implementar `@Roles()` y el `RolesGuard` global, ejecutado después del guard de sesión; verificar con pruebas Jest de los casos: sin `@Roles` solo exige sesión, rol permitido, rol no permitido (403) y ruta pública
 
 ## 3. API de categorías y productos
 

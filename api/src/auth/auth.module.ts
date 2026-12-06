@@ -11,6 +11,7 @@ import { AuthController } from './auth.controller';
 import { AuthGuard } from './auth.guard';
 import { CredentialsService } from './credentials.service';
 import { CsrfGuard } from './csrf.guard';
+import { RolesGuard } from './roles.guard';
 import { TokenService } from './token.service';
 
 const authConfigProvider = {
@@ -47,9 +48,10 @@ const authConfigProvider = {
     authConfigProvider,
     TokenService,
     CredentialsService,
-    // Global guards run in this order: CSRF first, then the session.
+    // Global guards run in this order: CSRF, then the session, then the role.
     { provide: APP_GUARD, useClass: CsrfGuard },
     { provide: APP_GUARD, useClass: AuthGuard },
+    { provide: APP_GUARD, useClass: RolesGuard },
   ],
   exports: [AUTH_CONFIG, TokenService],
 })
