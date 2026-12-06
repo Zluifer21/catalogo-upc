@@ -6,7 +6,7 @@ import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import { AUTH_CONFIG, type AuthConfig } from './auth/auth.constants';
 import { AllExceptionsFilter } from './common/all-exceptions.filter';
-import { isProduction } from './common/environment';
+import { showsErrorDetails } from './common/environment';
 import { requestIdMiddleware } from './common/request-id';
 
 /**
@@ -23,7 +23,7 @@ export function configureApp(app: INestApplication): void {
   app.use(requestIdMiddleware);
   app.useGlobalFilters(
     new AllExceptionsFilter(
-      isProduction(app.get(ConfigService).get<string>('NODE_ENV')),
+      !showsErrorDetails(app.get(ConfigService).get<string>('NODE_ENV')),
     ),
   );
   app.use(helmet());

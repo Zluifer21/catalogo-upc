@@ -336,6 +336,15 @@ describe('Products API (integration)', () => {
   });
 
   describe('create', () => {
+    it('accepts a UPC with spaces around it and stores it trimmed', async () => {
+      const response = await asAdmin.post('/products', {
+        ...VALID,
+        upcCode: ' 012345678905 ',
+      });
+      expect(response.status).toBe(201);
+      expect((response.body as ProductBody).upcCode).toBe('012345678905');
+    });
+
     it('creates a product with the author and dates set by the server', async () => {
       const before = Date.now();
       const response = await asAdmin.post('/products', VALID);
@@ -610,6 +619,13 @@ describe('Products API (integration)', () => {
       expect((await asAdmin.delete('/products/999999')).status).toBe(404);
     });
 
+    it('answers 404, not 500, for an id beyond the integer range', async () => {
+      expect((await asAdmin.delete('/products/99999999999')).status).toBe(404);
+      expect((await asAdmin.put('/products/99999999999', VALID)).status).toBe(
+        404,
+      );
+    });
+
     it('never deletes with a GET', async () => {
       const [{ id }] = await firstProducts(1);
       const response = await asAdmin.get(`/products/${id}/delete`);
@@ -744,6 +760,45 @@ describe('Products API (integration)', () => {
       );
       logged.mockRestore();
     });
+
+    it('answers 413, not 500, to a body over the size limit', async () => {
+      const response = await request(server())
+        .post('/products')
+        .set(CSRF)
+        .set('Cookie', adminCookie)
+        .send({ ...VALID, upcDescription: 'x'.repeat(200_000) });
+      expect(response.status).toBe(413);
+      expect((response.body as ErrorBody).requestId).toBeTruthy();
+    });
+
+    it.each([undefined, 'prod'])(
+      'hides the technical detail when NODE_ENV is %s',
+      async (nodeEnv) => {
+        // jest sets NODE_ENV=test; an unset or misspelled value must not leak.
+        const previous = process.env.NODE_ENV;
+        if (nodeEnv === undefined) delete process.env.NODE_ENV;
+        else process.env.NODE_ENV = nodeEnv;
+        const lenient = await createTestApp(dataSource, {
+          LOGIN_RATE_LIMIT: '1000',
+        });
+        if (previous === undefined) delete process.env.NODE_ENV;
+        else process.env.NODE_ENV = previous;
+        const logged = jest
+          .spyOn(Logger.prototype, 'error')
+          .mockImplementation(() => undefined);
+        try {
+          const response = await request(lenient.getHttpServer()).get(
+            '/test/boom',
+          );
+          expect(response.status).toBe(500);
+          expect(JSON.stringify(response.body)).not.toContain('fallo técnico');
+          expect(JSON.stringify(response.body)).not.toContain('upc_code');
+        } finally {
+          logged.mockRestore();
+          await lenient.close();
+        }
+      },
+    );
 
     it('hides the technical detail in production but keeps the request id and the log', async () => {
       const production = await createTestApp(dataSource, {

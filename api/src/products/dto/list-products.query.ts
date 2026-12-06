@@ -64,5 +64,6 @@ export class ListProductsQuery {
     message: 'upcCode debe tener exactamente 12 dígitos',
   })
   @IsString({ message: 'upcCode debe ser texto' })
+  @Transform(trimText)
   upcCode?: string;
 }

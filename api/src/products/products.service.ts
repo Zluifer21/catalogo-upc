@@ -110,6 +110,7 @@ export class ProductsService {
   }
 
   async remove(id: number): Promise<void> {
+    if (id > MAX_INTEGER) throw this.notFound(id);
     const result = await this.products.delete(id);
     if (!result.affected) throw this.notFound(id);
   }

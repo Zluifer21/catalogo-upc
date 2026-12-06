@@ -30,6 +30,22 @@ describe('ProductInputDto', () => {
     expect((await check(ProductInputDto, VALID)).messages).toEqual([]);
   });
 
+  it('trims the spaces around the UPC but never rewrites its digits', async () => {
+    const trimmed = await check(ProductInputDto, {
+      ...VALID,
+      upcCode: ' 010433218194\n',
+    });
+    expect(trimmed.messages).toEqual([]);
+    expect(trimmed.instance.upcCode).toBe('010433218194');
+    const inner = await check(ProductInputDto, {
+      ...VALID,
+      upcCode: '0104 33218194',
+    });
+    expect(inner.messages).toEqual([
+      'upcCode debe tener exactamente 12 dígitos',
+    ]);
+  });
+
   it('keeps the leading zero of the UPC', async () => {
     const { instance } = await check(ProductInputDto, VALID);
     expect(instance.upcCode).toBe('010433218194');
@@ -46,16 +62,13 @@ describe('ProductInputDto', () => {
     expect((await check(ProductInputDto, rest)).messages).toEqual([message]);
   });
 
-  it.each([
-    '4.24E+11',
-    '32871O122691',
-    '10433218194',
-    '0104332181944',
-    ' 010433218194',
-  ])('rejects the UPC "%s" without correcting it', async (upcCode) => {
-    const { messages } = await check(ProductInputDto, { ...VALID, upcCode });
-    expect(messages).toEqual(['upcCode debe tener exactamente 12 dígitos']);
-  });
+  it.each(['4.24E+11', '32871O122691', '10433218194', '0104332181944'])(
+    'rejects the UPC "%s" without correcting it',
+    async (upcCode) => {
+      const { messages } = await check(ProductInputDto, { ...VALID, upcCode });
+      expect(messages).toEqual(['upcCode debe tener exactamente 12 dígitos']);
+    },
+  );
 
   it('rejects a numeric UPC', async () => {
     const { messages } = await check(ProductInputDto, {
@@ -183,6 +196,14 @@ describe('ListProductsQuery', () => {
       categoryCode: 'LAC',
       subCategoryCode: 'LAC-LEC',
     });
+  });
+
+  it('trims the upcCode filter', async () => {
+    const { instance, messages } = await check(ListProductsQuery, {
+      upcCode: ' 010433218194 ',
+    });
+    expect(messages).toEqual([]);
+    expect(instance.upcCode).toBe('010433218194');
   });
 
   it('rejects a malformed upcCode filter', async () => {

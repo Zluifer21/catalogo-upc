@@ -62,6 +62,42 @@ function fromHttpException(
   };
 }
 
+/**
+ * Errors raised outside Nest, such as an oversized body (413) or an unsupported
+ * charset (415) from the body parser, carry their own 4xx status. They are the
+ * client's mistake, not an unexpected failure.
+ */
+function clientStatusOf(error: unknown): number | undefined {
+  const { status, statusCode } = (error ?? {}) as {
+    status?: unknown;
+    statusCode?: unknown;
+  };
+  const value = typeof statusCode === 'number' ? statusCode : status;
+  return typeof value === 'number' &&
+    Number.isInteger(value) &&
+    value >= 400 &&
+    value < 500
+    ? value
+    : undefined;
+}
+
+function fromClientError(
+  error: unknown,
+  status: number,
+  requestId: string,
+): ErrorResponse {
+  const message = (error as { message?: unknown }).message;
+  return {
+    status,
+    body: {
+      statusCode: status,
+      message: textOf(message) ?? reasonPhrase(status),
+      error: reasonPhrase(status),
+      requestId,
+    },
+  };
+}
+
 function fromUnexpected(
   error: unknown,
   requestId: string,
@@ -94,7 +130,11 @@ export function buildErrorResponse(
   requestId: string,
   production: boolean,
 ): ErrorResponse {
-  return exception instanceof HttpException
-    ? fromHttpException(exception, requestId)
-    : fromUnexpected(exception, requestId, production);
+  if (exception instanceof HttpException) {
+    return fromHttpException(exception, requestId);
+  }
+  const clientStatus = clientStatusOf(exception);
+  return clientStatus === undefined
+    ? fromUnexpected(exception, requestId, production)
+    : fromClientError(exception, clientStatus, requestId);
 }

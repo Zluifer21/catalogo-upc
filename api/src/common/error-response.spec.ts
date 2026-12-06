@@ -92,3 +92,49 @@ describe('buildErrorResponse — unexpected errors', () => {
     expect(buildErrorResponse(null, ID, false).body.message).toBe('null');
   });
 });
+
+describe('buildErrorResponse — client errors raised outside Nest', () => {
+  const tooLarge = Object.assign(new Error('request entity too large'), {
+    status: 413,
+    statusCode: 413,
+    expose: true,
+  });
+
+  it('keeps the 4xx status instead of turning it into a 500', () => {
+    const { status, body, unexpected } = buildErrorResponse(
+      tooLarge,
+      'rid',
+      true,
+    );
+    expect(status).toBe(413);
+    expect(body).toMatchObject({
+      statusCode: 413,
+      message: 'request entity too large',
+      error: 'Payload Too Large',
+      requestId: 'rid',
+    });
+    expect(unexpected).toBeUndefined();
+  });
+
+  it('reads the status from `status` when there is no `statusCode`', () => {
+    const { status } = buildErrorResponse(
+      Object.assign(new Error('bad charset'), { status: 415 }),
+      'rid',
+      true,
+    );
+    expect(status).toBe(415);
+  });
+
+  it.each([500, 302, 99, 400.5, '404'])(
+    'does not trust the status %s',
+    (status) => {
+      const { status: answered, unexpected } = buildErrorResponse(
+        Object.assign(new Error('x'), { status }),
+        'rid',
+        true,
+      );
+      expect(answered).toBe(500);
+      expect(unexpected).toBeDefined();
+    },
+  );
+});

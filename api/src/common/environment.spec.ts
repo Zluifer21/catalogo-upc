@@ -1,14 +1,17 @@
-import { isProduction } from './environment';
+import { showsErrorDetails } from './environment';
 
-describe('isProduction', () => {
-  it.each(['production', 'PRODUCTION', ' production '])('accepts %s', (v) => {
-    expect(isProduction(v)).toBe(true);
-  });
-
-  it.each([undefined, '', 'development', 'test', 'prod'])(
-    'is false for %s',
+describe('showsErrorDetails', () => {
+  it.each(['development', 'test', 'DEVELOPMENT', ' test '])(
+    'shows details for %s',
     (value) => {
-      expect(isProduction(value)).toBe(false);
+      expect(showsErrorDetails(value)).toBe(true);
+    },
+  );
+
+  it.each([undefined, '', 'production', 'prod', 'staging', 'produccion'])(
+    'hides them for %s',
+    (value) => {
+      expect(showsErrorDetails(value)).toBe(false);
     },
   );
 });

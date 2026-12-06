@@ -17,6 +17,7 @@ export class ProductInputDto {
   })
   @IsString({ message: 'upcCode debe ser texto' })
   @IsNotEmpty({ message: 'upcCode es obligatorio' })
+  @Transform(trimText)
   upcCode!: string;
 
   @MaxLength(MAX_LENGTH.description, {
