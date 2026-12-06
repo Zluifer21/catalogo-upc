@@ -1,2 +1,4 @@
 next-env.d.ts
 tsconfig.tsbuildinfo
+# Lo regenera `next dev` con instrucciones para agentes de IA; no es parte del proyecto
+AGENTS.md

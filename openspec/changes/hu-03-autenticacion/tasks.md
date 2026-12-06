@@ -26,8 +26,8 @@
 
 - [x] 5.1 Crear `web/` con Next.js (TypeScript, App Router y npm), que escuche en `WEB_PORT` y reenvíe `/api/*` a `API_URL`; verificar que `npm run build` compila y que `/api/auth/me` llega a la API a través del proxy
 - [x] 5.2 Implementar el cliente HTTP único (cabecera `X-Requested-With`, cookie y manejo central del 401) con pruebas Jest, el contexto de sesión en memoria y las páginas de login y principal con el botón de cierre de sesión; verificar el flujo de login, recarga y logout con el navegador integrado y que `localStorage` y `sessionStorage` quedan vacíos
-- [ ] 5.3 Configurar las cabeceras de seguridad de la aplicación web; verificar con `curl -I` la política de seguridad de contenido y las cabeceras
-- [ ] 5.4 Extender el hook `pre-commit` y su README para ejecutar lint, tipos y pruebas de `web/`; verificar que un error en `web/` cancela el commit
+- [x] 5.3 Configurar las cabeceras de seguridad de la aplicación web; verificar con `curl -I` la política de seguridad de contenido y las cabeceras
+- [x] 5.4 Extender el hook `pre-commit` y su README para ejecutar lint, tipos y pruebas de `web/`; verificar que un error en `web/` cancela el commit
 
 ## 6. Documentación
 
