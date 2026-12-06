@@ -1,0 +1,25 @@
+# Dependencias y artefactos de compilación
+node_modules/
+dist/
+build/
+.next/
+out/
+coverage/
+
+# Registros
+*.log
+npm-debug.log*
+
+# Archivos del editor y del sistema operativo
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Configuración local del agente
+.claude/settings.local.json
+
+# Entorno: el .env con valores de desarrollo se versiona a propósito
+# (ver .env). Solo se ignoran los ajustes propios de cada máquina.
+.env.local
+.env.*.local

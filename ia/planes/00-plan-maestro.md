@@ -22,8 +22,7 @@ catalogo-upc/
 ├─ web/            Next.js
 ├─ ia/             README.md, prompts/, planes/
 ├─ docker-compose.yml
-├─ .env            (valores solo de desarrollo, se incluye por exigencia de la prueba)
-├─ .env.example
+├─ .env            (valores solo de desarrollo; se versiona porque la prueba lo exige)
 └─ README.md
 ```
 
@@ -44,6 +43,7 @@ catalogo-upc/
 | Duplicados de UPC | La restricción única en BD (respuesta 409) es la fuente de verdad; el Front consulta por UPC | Es atómico y escala, a diferencia de bajar todo el listado |
 | `UpcCode` | `CHAR(12)` con `CHECK (upc_code ~ '^[0-9]{12}$')` | Un entero pierde los ceros a la izquierda y genera colisiones |
 | Carga inicial | Comando CLI (`npm run seed`) | Evita un endpoint de escritura masiva sin autenticación |
+| Configuración | `.env` versionado con valores solo de desarrollo; sin `.env.example`. Docker Compose lo lee por defecto. En un entorno real las variables se inyectan por entorno o gestor de secretos | La prueba exige incluir el `.env` para que el proyecto levante sin configurar nada; los valores no protegen nada real |
 | Origen de las peticiones | El Front reenvía `/api/*` a la API (mismo origen); CORS restringido con `CORS_ORIGIN` | Las cookies exigen origen explícito y reduce la superficie |
 
 ## 4. Seguridad de sesión (cookies HttpOnly)
@@ -121,9 +121,9 @@ Códigos: 400 validación, 401 sin sesión, 403 rol insuficiente, 404 no existe,
 
 **Git:** una rama por historia, `change/HU-0X-...`, con commits pequeños. Se une a `main` con `merge --no-ff`; el merge es el hito de la historia. `git log --first-parent` muestra una línea por historia.
 
-**Commits:** Conventional Commits en inglés, con trailers `Change:`, `Spec:` y `Decision:` (IDs de `ia/decisiones.md`). Push al terminar cada rama.
+**Commits:** Conventional Commits con el tipo en inglés (`feat`, `fix`, `docs`, `chore`, `test`) y la descripción y el cuerpo en español, con trailers `Change:`, `Spec:` y `Decision:` (IDs de `ia/decisiones.md`). Push al terminar cada rama.
 
-**Idioma:** código, identificadores, comentarios, mensajes de commit y nombres de rama en inglés, por convención. Todo texto dirigido al usuario (interfaz, mensajes de validación y de error de la API) y la documentación (README, `ia/`, artefactos de OpenSpec) en español.
+**Idioma:** en inglés solo el código (identificadores y comentarios del código fuente), por convención. Todo lo demás en español, porque quien revisa habla español: mensajes de commit y de merge, nombres de rama, interfaz, mensajes de validación y de error de la API, README, `ia/`, artefactos de OpenSpec y los comentarios de archivos de configuración (`.env`, `docker-compose.yml`, `.gitignore`). Se mantienen en inglés los términos fijos de herramientas: el tipo del Conventional Commit y las claves de los trailers.
 
 **Puertas antes de cada merge:** `openspec validate --strict`, build, lint, tests y prueba manual de los escenarios. Se marcan en el `tasks.md` del cambio. Este plan y `ia/` se actualizan antes del merge.
 
@@ -131,11 +131,11 @@ Códigos: 400 validación, 401 sin sesión, 403 rol insuficiente, 404 no existe,
 
 | Orden | Rama | Contenido | Estado |
 |---|---|---|---|
-| 0 | `bootstrap` | compose (127.0.0.1), `.env`, `.env.example`, `ia/`, `openspec init`, `CLAUDE.md` saneado | [ ] |
-| 1 | `change/HU-01-catalog-and-import` | modelo y migraciones, carga CLI idempotente con cuarentena, resumen, usuarios sembrados | [ ] |
-| 2 | `change/HU-03-authentication` | hash de contraseñas, login, cookie HttpOnly, guards, `/auth/me`, logout | [ ] |
-| 3 | `change/HU-02-products-crud` | API de productos, categorías y subcategorías, validaciones 400/404/409; Front: listado, detalle, formulario y borrado | [ ] |
-| 4 | `change/HU-04-manager-role` | `RolesGuard` en la API y UI de solo lectura | [ ] |
+| 0 | `bootstrap` | compose (127.0.0.1), `.env`, `ia/`, `openspec init`, `CLAUDE.md` saneado | [ ] |
+| 1 | `change/HU-01-catalogo-y-carga` | modelo y migraciones, carga CLI idempotente con cuarentena, resumen, usuarios sembrados | [ ] |
+| 2 | `change/HU-03-autenticacion` | hash de contraseñas, login, cookie HttpOnly, guards, `/auth/me`, logout | [ ] |
+| 3 | `change/HU-02-crud-productos` | API de productos, categorías y subcategorías, validaciones 400/404/409; Front: listado, detalle, formulario y borrado | [ ] |
+| 4 | `change/HU-04-rol-manager` | `RolesGuard` en la API y UI de solo lectura | [ ] |
 | 5 | `change/HU-E1`, `HU-E2`, `HU-E3` | Jest, `/health`, selects dependientes (si alcanza el tiempo) | [ ] |
 | 6 | `docs-final` | README, supuestos y decisiones, tabla de trazabilidad, tag `v1.0-entrega` | [ ] |
 
@@ -147,7 +147,7 @@ Trazabilidad final: HU → spec → rama → tests, publicada en el README.
 2. Endpoints: `POST /auth/login` y `DELETE /products/:id`; sin alias `GET` equivalentes.
 3. El token nunca va en el body: solo cookie HttpOnly o `Authorization: Bearer`.
 4. CSV: las filas con descripción vacía (Id 111) o con columnas de más (Id 118) van a cuarentena con su motivo.
-5. Usuarios iniciales: `admin` y `manager`, con contraseñas hasheadas y credenciales de ejemplo solo para desarrollo, documentadas en el README y en `.env`.
+5. Usuarios iniciales: `admin` y `manager`, con contraseñas hasheadas y credenciales de ejemplo solo para desarrollo, documentadas en el README.
 
 Las diferencias respecto al enunciado se explican en la sección "Supuestos y decisiones" del README.
 
@@ -155,5 +155,6 @@ Las diferencias respecto al enunciado se explican en la sección "Supuestos y de
 
 - 2026-12-06 · Plan inicial: servidor firma el JWT, sesión por cookie HttpOnly, expiración configurable, mensaje de login genérico y cuarentena para filas dudosas del CSV.
 - 2026-12-06 · Decisiones de alcance cerradas: sin alias GET, sin token en el body, filas 111 y 118 a cuarentena y credenciales de ejemplo solo para desarrollo.
-- 2026-12-06 · Convención de idioma: commits, código y ramas en inglés; textos de usuario, documentación y artefactos de OpenSpec en español.
+- 2026-12-06 · Se versiona `.env` con valores solo de desarrollo porque el enunciado lo exige; sin `.env.example` ni script de generación (D-18).
+- 2026-12-06 · Convención de idioma: en inglés solo el código; los mensajes de commit, las ramas y la documentación en español, porque el evaluador habla español y no se sabe si habla inglés.
 - 2026-12-06 · Método de trabajo documentado: OpenSpec, una rama por historia con `merge --no-ff`, trailers en los commits, `ia/decisiones.md` y puertas de calidad. La checklist pasa de commits sueltos a ramas por historia.
