@@ -13,8 +13,8 @@
 
 ## 3. Documentación
 
-- [ ] 3.1 Agregar al README la sección «Roles y permisos» con la matriz de rutas y de pantallas y el modo de comprobarla; verificar que los comandos documentados funcionan tal como están escritos
-- [ ] 3.2 Registrar las decisiones nuevas en `ia/decisiones.md`, actualizar `ia/README.md` y el plan; verificar que cada decisión tiene su ID y motivo
+- [x] 3.1 Agregar al README la sección «Roles y permisos» con la matriz de rutas y de pantallas y el modo de comprobarla; verificar que los comandos documentados funcionan tal como están escritos
+- [x] 3.2 Registrar las decisiones nuevas en `ia/decisiones.md`, actualizar `ia/README.md` y el plan; verificar que cada decisión tiene su ID y motivo
 
 ## 4. Cierre de la historia
 

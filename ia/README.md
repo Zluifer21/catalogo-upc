@@ -71,3 +71,4 @@ Esta tabla se amplía al cerrar cada historia.
 | Aceptar fechas y autores en el cuerpo del alta y la edición | Descartado | Se rechazan con 400 y los fija el servidor, con el correo de la sesión (D-45, D-46) |
 | Listado como arreglo completo | Descartado | Se pagina en el servidor y el aviso de UPC duplicado consulta por `?upcCode=` (D-42) |
 | Mostrar siempre el detalle técnico de un error inesperado | Modificado | Solo fuera de producción y sin traza; siempre con `requestId` (D-47) |
+| Implementar HU-04 como funcionalidad nueva | Modificado | Ya estaba cubierta por HU-02; el orquestador eligió una historia de verificación: matrices de permisos por tabla, sin código funcional nuevo (D-53) |

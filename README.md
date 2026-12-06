@@ -242,6 +242,51 @@ curl -s -b cookies.txt -X DELETE -H 'X-Requested-With: curl' -w '%{http_code}\n'
 - El avance entre páginas actualiza la dirección sin añadir pasos al historial: el botón «Atrás» del navegador sale del listado en lugar de volver a la página anterior (D-48).
 - Si dos administradores editan a la vez el mismo producto, gana la última escritura; no hay control de versiones.
 
+## Roles y permisos
+
+El sistema tiene dos roles. El permiso se aplica en la API; la interfaz solo evita ofrecer lo que la API rechazaría.
+
+| Acción | `admin` | `manager` | Sin sesión |
+|---|---|---|---|
+| Listar y ver el detalle de productos | Sí | Sí | 401 |
+| Listar categorías y subcategorías | Sí | Sí | 401 |
+| Crear, editar y eliminar productos | Sí | 403 | 401 |
+
+Los dos roles reciben exactamente las mismas respuestas de consulta. `PATCH /products/:id` y `GET /products/:id/delete` no existen: dan 404 a cualquiera, de modo que ningún rol tiene otra vía de escritura (D-04, D-46).
+
+| Pantalla | `admin` | `manager` | Sin sesión |
+|---|---|---|---|
+| `/products` | Listado con «Nuevo producto», «Editar» y «Eliminar» | Listado y enlace «Ver»; sin botones de escritura | Login |
+| `/products/:id` | Detalle con «Editar» y «Eliminar» | Detalle; solo «Volver al listado» | Login |
+| `/products/new` y `/products/:id/edit` | Formulario | Se le lleva al listado | Login |
+
+Qué garantiza el servidor, con independencia de la interfaz:
+
+- **Orden de comprobaciones:** sesión (401), luego rol (403), luego validación (400). Un manager recibe 403 aunque el cuerpo sea inválido.
+- **El rol sale de la base de datos**, no del token (D-36). Un token firmado que declare `role: admin` para un manager sigue recibiendo 403; ascender o degradar a un usuario se aplica a su token vigente; desactivarlo da 401 de inmediato.
+- **Cookie o `Authorization: Bearer`:** el 403 es el mismo con cualquiera de las dos formas de presentar el token.
+
+```bash
+# Iniciar sesión como manager, quedándose con el token de la respuesta
+TOKEN=$(curl -s -c manager.txt -H 'X-Requested-With: curl' -H 'Content-Type: application/json' \
+  -d '{"username":"manager@prueba.local","password":"Manager123!"}' \
+  http://localhost:3000/auth/login | sed -n 's/.*"accessToken":"\([^"]*\)".*/\1/p')
+
+# Consultar: 200
+curl -s -o /dev/null -w '%{http_code}\n' -b manager.txt 'http://localhost:3000/products?pageSize=1'
+
+# Escribir con la cookie: 403
+curl -s -b manager.txt -H 'X-Requested-With: curl' -H 'Content-Type: application/json' -w '\n%{http_code}\n' \
+  -d '{"upcCode":"999999999990","upcDescription":"Prueba","categoryCode":"LAC","subCategoryCode":"LAC-LEC"}' \
+  http://localhost:3000/products
+
+# Eliminar con el token en la cabecera: 403
+curl -s -X DELETE -H "Authorization: Bearer $TOKEN" -H 'X-Requested-With: curl' -w '\n%{http_code}\n' \
+  http://localhost:3000/products/1
+```
+
+La matriz completa está automatizada en `api/test/permissions.e2e-spec.ts` (cada ruta, cada identidad y cada forma de token, comprobando que el catálogo no cambia tras un rechazo) y en `web/tests/role-screens.spec.tsx` (cada pantalla con cada rol). Se ejecutan con `npm run test:e2e` en `api/` y `npm test` en `web/`.
+
 ## Pruebas y calidad
 
 Desde `api/`:
