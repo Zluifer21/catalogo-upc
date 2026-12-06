@@ -21,7 +21,7 @@ El sistema SHALL registrar cada fila del CSV en una tabla de importación con su
 - **THEN** existen 120 registros de importación, uno por fila, cada uno con su estado y motivos
 
 ### Requirement: Solo las filas válidas llegan al catálogo
-El sistema SHALL cargar en el catálogo únicamente las filas con 9 columnas, descripción no vacía, UPC de 12 dígitos, categoría y subcategoría informadas, subcategoría perteneciente a la categoría, autores informados y fechas ISO 8601 UTC reales con `UpdatedDate` no anterior a `DateAdded`.
+El sistema SHALL cargar en el catálogo únicamente las filas con 9 columnas, descripción no vacía, UPC de 12 dígitos, categoría y subcategoría informadas, subcategoría perteneciente a la categoría, autores informados, `Id` entero válido, fechas ISO 8601 UTC reales con `UpdatedDate` no anterior a `DateAdded` y valores que quepan en el modelo de datos (descripción hasta 200 caracteres, categoría hasta 20, subcategoría hasta 30 y autores hasta 100).
 
 #### Scenario: UPC en notación científica
 - **WHEN** una fila trae el UPC `4.24E+11`
@@ -50,6 +50,10 @@ El sistema SHALL cargar en el catálogo únicamente las filas con 9 columnas, de
 #### Scenario: Descripción vacía
 - **WHEN** una fila no trae descripción
 - **THEN** la fila queda rechazada con el motivo descripción vacía
+
+#### Scenario: Valor que no cabe en el modelo
+- **WHEN** una fila trae una descripción de más de 200 caracteres
+- **THEN** la fila queda rechazada con el motivo descripción demasiado larga y la carga continúa con las demás
 
 #### Scenario: Fila con columnas de más
 - **WHEN** una fila tiene más de 9 columnas porque una coma no está entre comillas

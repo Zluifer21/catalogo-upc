@@ -14,10 +14,10 @@
 
 ## 3. Reglas de importación
 
-- [ ] 3.1 Implementar `normalizeRow` (espacios y mayúsculas en códigos) con pruebas Jest de los dos escenarios de normalización del spec
-- [ ] 3.2 Implementar `validateRow` (columnas, descripción, UPC, códigos, pertenencia por prefijo, autores, fechas reales ISO UTC y `UpdatedDate` ≥ `DateAdded`) con pruebas Jest de cada escenario de rechazo del spec: UPC `4.24E+11`, UPC con letra, UPC de 11 dígitos, categoría vacía, subcategoría vacía, `BEB` con `LAC-LEC`, `2026-02-30`, `15/03/2026 10:00`, fecha de modificación anterior, descripción vacía y fila con columnas de más
-- [ ] 3.3 Implementar la deduplicación por UPC (primera fila gana, mismo `Id` con otro UPC se carga) con pruebas Jest de los dos escenarios de duplicados
-- [ ] 3.4 Ejecutar las reglas sobre `data/productos.csv` en una prueba y verificar el resultado esperado: 120 filas, 107 cargables, 2 duplicadas y 11 rechazadas
+- [x] 3.1 Implementar `normalizeRow` (espacios y mayúsculas en códigos) con pruebas Jest de los dos escenarios de normalización del spec
+- [x] 3.2 Implementar `validateRow` (columnas, `Id`, descripción, UPC, códigos, pertenencia por prefijo, autores, fechas reales ISO UTC, `UpdatedDate` ≥ `DateAdded` y longitudes del modelo) con pruebas Jest de cada escenario de rechazo del spec: UPC `4.24E+11`, UPC con letra, UPC de 11 dígitos, categoría vacía, subcategoría vacía, `BEB` con `LAC-LEC`, `2026-02-30`, `15/03/2026 10:00`, fecha de modificación anterior, descripción vacía, fila con columnas de más y valor que no cabe en el modelo (descripción de más de 200 caracteres)
+- [x] 3.3 Implementar la deduplicación por UPC (primera fila gana, mismo `Id` con otro UPC se carga) con pruebas Jest de los dos escenarios de duplicados
+- [x] 3.4 Ejecutar las reglas sobre `data/productos.csv` en una prueba y verificar el resultado esperado: 120 filas, 107 cargables, 2 duplicadas y 11 rechazadas
 
 ## 4. Carga y comando `seed`
 
