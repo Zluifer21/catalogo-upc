@@ -250,7 +250,7 @@ El sistema tiene dos roles. El permiso se aplica en la API; la interfaz solo evi
 |---|---|---|---|
 | Listar y ver el detalle de productos | Sí | Sí | 401 |
 | Listar categorías y subcategorías | Sí | Sí | 401 |
-| Crear, editar y eliminar productos | Sí | 403 | 401 |
+| Crear, editar y eliminar productos (con `X-Requested-With`) | Sí | 403 | 401 |
 
 Los dos roles reciben exactamente las mismas respuestas de consulta. `PATCH /products/:id` y `GET /products/:id/delete` no existen: dan 404 a cualquiera, de modo que ningún rol tiene otra vía de escritura (D-04, D-46).
 
@@ -262,8 +262,8 @@ Los dos roles reciben exactamente las mismas respuestas de consulta. `PATCH /pro
 
 Qué garantiza el servidor, con independencia de la interfaz:
 
-- **Orden de comprobaciones:** sesión (401), luego rol (403), luego validación (400). Un manager recibe 403 aunque el cuerpo sea inválido.
-- **El rol sale de la base de datos**, no del token (D-36). Un token firmado que declare `role: admin` para un manager sigue recibiendo 403; ascender o degradar a un usuario se aplica a su token vigente; desactivarlo da 401 de inmediato.
+- **Orden de comprobaciones:** primero la cabecera `X-Requested-With` de las peticiones que modifican datos (403, también sin sesión), luego la sesión (401), luego el rol (403) y al final la validación (400). Un manager recibe 403 aunque el cuerpo sea inválido.
+- **El rol sale de la base de datos**, no del token (D-36). Un token firmado que declare `role: admin` para un manager sigue recibiendo 403; ascender o degradar a un usuario se aplica a su token vigente; si una petición trae a la vez cookie y `Authorization`, vale la cabecera; desactivarlo da 401 de inmediato.
 - **Cookie o `Authorization: Bearer`:** el 403 es el mismo con cualquiera de las dos formas de presentar el token.
 
 ```bash

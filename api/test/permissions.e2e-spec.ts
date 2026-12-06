@@ -233,14 +233,14 @@ describe('Permissions by role (integration)', () => {
     const cases = ROUTES.flatMap((route) =>
       (['cookie', 'bearer'] as const).flatMap((form) =>
         (['manager', 'admin'] as const).map(
-          (identity) => [route, identity, form] as const,
+          (identity) => [route.name, identity, form, route] as const,
         ),
       ),
     );
 
     it.each(cases)(
       '%s as %s with the token in a %s',
-      async (route, identity, form) => {
+      async (_name, identity, form, route) => {
         const before = await fingerprint();
         const response = await send(route, identity, form);
 
@@ -258,23 +258,81 @@ describe('Permissions by role (integration)', () => {
       ROUTES.flatMap((route) =>
         (['cookie', 'bearer'] as const).flatMap((form) =>
           (['anonymous', 'invalid token'] as const).map(
-            (identity) => [route, identity, form] as const,
+            (identity) => [route.name, identity, form, route] as const,
           ),
         ),
       ),
-    )('%s as %s with the token in a %s', async (route, identity, form) => {
-      const before = await fingerprint();
-      const response = await send(route, identity, form);
+    )(
+      '%s as %s with the token in a %s',
+      async (_name, identity, form, route) => {
+        const before = await fingerprint();
+        const response = await send(route, identity, form);
 
-      // A route that does not exist is a 404 for everyone, before any guard.
-      expect(response.status).toBe(route.expected.anonymous ?? 401);
+        // A route that does not exist is a 404 for everyone, before any guard.
+        expect(response.status).toBe(route.expected.anonymous ?? 401);
+        expect(await fingerprint()).toBe(before);
+      },
+    );
+  });
+
+  describe('two credentials in one request', () => {
+    const write = (call: request.Test) =>
+      call.set(CSRF).send({
+        upcCode: FREE_UPC,
+        upcDescription: 'Credenciales mezcladas',
+        categoryCode: product.categoryCode,
+        subCategoryCode: product.subCategoryCode,
+      });
+
+    it('lets the Authorization header win over the cookie (manager cookie, admin header)', async () => {
+      const response = await write(
+        request(server())
+          .post('/products')
+          .set('Cookie', credentials.manager.cookie)
+          .set('Authorization', `Bearer ${credentials.admin.accessToken}`),
+      );
+      expect(response.status).toBe(201);
+    });
+
+    it('does not let a stronger cookie rescue a weaker header (admin cookie, manager header)', async () => {
+      const before = await fingerprint();
+      const response = await write(
+        request(server())
+          .post('/products')
+          .set('Cookie', credentials.admin.cookie)
+          .set('Authorization', `Bearer ${credentials.manager.accessToken}`),
+      );
+      expect(response.status).toBe(403);
       expect(await fingerprint()).toBe(before);
     });
+  });
+
+  describe('the CSRF check comes first', () => {
+    it.each(['anonymous', 'manager', 'admin'] as const)(
+      'refuses a write without X-Requested-With as %s',
+      async (identity) => {
+        const before = await fingerprint();
+        let call = request(server()).post('/products');
+        if (identity !== 'anonymous') {
+          call = call.set('Cookie', credentials[identity].cookie);
+        }
+        const response = await call.send({
+          upcCode: FREE_UPC,
+          upcDescription: 'Sin cabecera',
+          categoryCode: product.categoryCode,
+          subCategoryCode: product.subCategoryCode,
+        });
+        expect(response.status).toBe(403);
+        expect(JSON.stringify(response.body)).toContain('X-Requested-With');
+        expect(await fingerprint()).toBe(before);
+      },
+    );
   });
 
   describe('a manager and an administrator read the same data', () => {
     it.each([
       '/products?pageSize=100',
+      '/products?pageSize=100&page=2',
       '/products/:id',
       '/categories',
       '/categories/LAC/subcategories',
@@ -339,6 +397,26 @@ describe('Permissions by role (integration)', () => {
           subCategoryCode: product.subCategoryCode,
         });
       expect(response.status).toBe(201);
+    });
+
+    it('refuses a demoted administrator who still holds the token issued as admin', async () => {
+      await dataSource.query(
+        "UPDATE users SET role = 'manager' WHERE email = $1",
+        [ADMIN.email],
+      );
+      const before = await fingerprint();
+      const response = await request(server())
+        .post('/products')
+        .set(CSRF)
+        .set('Authorization', `Bearer ${credentials.admin.accessToken}`)
+        .send({
+          upcCode: FREE_UPC,
+          upcDescription: 'No debería crearse',
+          categoryCode: product.categoryCode,
+          subCategoryCode: product.subCategoryCode,
+        });
+      expect(response.status).toBe(403);
+      expect(await fingerprint()).toBe(before);
     });
 
     it('refuses a deactivated manager who still holds a valid token', async () => {
