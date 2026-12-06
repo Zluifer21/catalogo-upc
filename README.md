@@ -156,11 +156,91 @@ Se aplicaron estas decisiones de seguridad en lugar de lo que describe el enunci
 ### Límites conocidos
 
 - Un token emitido antes de cerrar sesión sigue siendo válido hasta que expire si alguien lo conservó (por ejemplo, copiado para `Authorization: Bearer`). El cierre borra la cookie, no revoca el token. Como el usuario se revalida en cada petición, desactivar al usuario sí lo bloquea de inmediato (D-33).
-- Los criterios de HU-03 sobre productos y categorías (401 sin token) y sobre el rol `manager` (403) se prueban aquí con rutas de prueba. Se cierran sobre los endpoints reales en HU-02 y HU-04.
+- Los criterios de HU-03 sobre productos y categorías (401 sin token) se prueban sobre los endpoints reales desde HU-02; el 403 del rol `manager` sobre las escrituras, también. La vista del `manager` se cierra en HU-04.
 - La política de contenido de la web admite `'unsafe-inline'` en scripts, porque Next.js emite scripts en línea sin nonces.
 - El límite de intentos de login es por dirección, sin límite adicional por cuenta, y la API solo confía en `X-Forwarded-For` cuando la petición llega desde la propia máquina. Está pensado para la web y la API en un mismo equipo; con contenedores o equipos separados habría que configurar el proxy de confianza y añadir un límite por cuenta.
 - `CORS_ORIGIN` debe coincidir con la dirección que se abre en el navegador (`localhost` y `127.0.0.1` cuentan como orígenes distintos). La API lo normaliza al arrancar y no arranca si no es una dirección `http` o `https`; `COOKIE_SECURE` solo admite `true` o `false`.
 - Los valores de `.env` (incluido `JWT_SECRET`) son públicos y solo sirven para desarrollo. El servidor web solo recibe `WEB_PORT` y `API_URL`; nunca el secreto ni las contraseñas.
+
+## Productos
+
+Con la sesión iniciada, la aplicación web abre en `/products`. Desde ahí se consulta el catálogo y, con el rol `admin`, se crean, editan y eliminan productos. El rol `manager` solo consulta: no ve los botones de escritura, y si abre a mano un formulario vuelve al listado. Lo que decide es la API: toda escritura de un `manager` recibe 403.
+
+### Pantallas
+
+| Ruta | Qué hace |
+|---|---|
+| `/products` | Tabla paginada (20 por página) con búsqueda por descripción o UPC, filtro de categoría y subcategoría, total y fechas en UTC. El estado queda en la dirección, de modo que recargar o compartir el enlace muestra lo mismo |
+| `/products/:id` | Toda la información del producto, con autores y fechas |
+| `/products/new` | Alta (solo `admin`) |
+| `/products/:id/edit` | Edición (solo `admin`); la auditoría se muestra de solo lectura |
+| Eliminar | Desde el listado o el detalle, con un diálogo de confirmación; Escape o «Cancelar» no envían nada |
+
+El formulario valida antes de enviar (UPC de 12 dígitos, descripción de hasta 200 caracteres, categoría y subcategoría obligatorias), solo ofrece las subcategorías de la categoría elegida y avisa si el UPC ya existe en otro producto. Si la API rechaza el guardado (409 por UPC repetido, 400 o 403), conserva lo escrito y muestra el motivo.
+
+### API
+
+Todas las rutas exigen sesión (cookie o `Authorization: Bearer`). Leer es para `admin` y `manager`; escribir, solo para `admin`.
+
+| Método y ruta | Qué hace | Respuestas |
+|---|---|---|
+| `GET /products` | Listado paginado | 200 `{ items, total, page, pageSize }` |
+| `GET /products/:id` | Detalle | 200, 404 |
+| `POST /products` | Alta | 201, 400, 403, 409 |
+| `PUT /products/:id` | Edición | 200, 400, 403, 404, 409 |
+| `DELETE /products/:id` | Baja | 204, 403, 404 |
+| `GET /categories` | Categorías, ordenadas por código | 200 |
+| `GET /categories/:categoryCode/subcategories` | Subcategorías de una categoría | 200, 404 |
+
+Parámetros del listado, todos opcionales: `page` (por defecto 1), `pageSize` (por defecto 20, máximo 100), `q` (texto en la descripción o el UPC), `categoryCode`, `subCategoryCode` y `upcCode` (coincidencia exacta). El orden es la última modificación y, en un empate, el `id`, ambos descendentes.
+
+El cuerpo de `POST` y `PUT` lleva solo `upcCode`, `upcDescription`, `categoryCode` y `subCategoryCode`. El autor y las fechas los fija el servidor: el correo del usuario de la sesión y la hora del servidor en UTC. Enviar `id`, `sourceId`, `dateAdded`, `addedBy`, `updatedDate` o `modifiedBy` da 400. Los códigos de categoría y subcategoría se normalizan (sin espacios, en mayúsculas); el UPC nunca se corrige.
+
+Todo error responde `{ statusCode, message, error, requestId }` y la cabecera `X-Request-Id`, para rastrear la petición en los registros. En producción (`NODE_ENV=production`) un error inesperado muestra un mensaje genérico; fuera de producción incluye también el detalle técnico, nunca la traza.
+
+```bash
+# Iniciar sesión como administrador (con la API en marcha, ver «Autenticación»)
+curl -s -c cookies.txt -H 'X-Requested-With: curl' -H 'Content-Type: application/json' \
+  -d '{"username":"admin@prueba.local","password":"Admin123!"}' \
+  http://localhost:3000/auth/login > /dev/null
+
+# Listar: primera página de 5, solo lácteos que contengan «leche»
+curl -s -b cookies.txt 'http://localhost:3000/products?page=1&pageSize=5&q=leche&categoryCode=LAC'
+
+# Categorías y subcategorías de una categoría
+curl -s -b cookies.txt http://localhost:3000/categories
+curl -s -b cookies.txt http://localhost:3000/categories/LAC/subcategories
+
+# Crear un producto
+curl -s -b cookies.txt -H 'X-Requested-With: curl' -H 'Content-Type: application/json' \
+  -d '{"upcCode":"999999999990","upcDescription":"Producto de prueba","categoryCode":"LAC","subCategoryCode":"LAC-LEC"}' \
+  http://localhost:3000/products
+
+# Editar el producto creado (se envían los cuatro campos; el id viene en la respuesta del alta)
+curl -s -b cookies.txt -X PUT -H 'X-Requested-With: curl' -H 'Content-Type: application/json' \
+  -d '{"upcCode":"999999999990","upcDescription":"Descripción nueva","categoryCode":"LAC","subCategoryCode":"LAC-YOG"}' \
+  http://localhost:3000/products/<id>
+
+# Eliminar el producto creado
+curl -s -b cookies.txt -X DELETE -H 'X-Requested-With: curl' -w '%{http_code}\n' http://localhost:3000/products/<id>
+```
+
+### Diferencias con el enunciado
+
+| El enunciado pide | Qué se hizo | Por qué |
+|---|---|---|
+| Eliminar con `GET /products/:id/delete` | `DELETE /products/:id`; el `GET` no existe (D-04) | Un `GET` no debe tener efectos: un enlace o un rastreador podría borrar datos |
+| Editar con `PUT` o `PATCH` | Solo `PUT` con los cuatro campos (D-46) | Un único contrato, sin modificaciones parciales ambiguas |
+| Aceptar en el cuerpo fechas y autores | Se rechazan con 400; los fija el servidor (D-09, D-45) | El cliente no puede falsificar quién ni cuándo |
+| Listado como arreglo | Listado paginado con total (D-42) | Escala con el catálogo y evita descargarlo entero para revisar un UPC |
+| `Id` de origen en todo producto | `sourceId` es nulo en los productos creados en la aplicación (D-44) | Solo los cargados del CSV tienen Id de origen; la clave real es `id` |
+
+### Límites conocidos
+
+- Las pantallas se verificaron con pruebas de componentes (jsdom) y con la API real por `curl`; el recorrido en un navegador real queda como paso manual.
+- La búsqueda es por coincidencia de texto (`ILIKE`), sin índice: suficiente para este volumen, no para millones de filas.
+- El avance entre páginas actualiza la dirección sin añadir pasos al historial: el botón «Atrás» del navegador sale del listado en lugar de volver a la página anterior (D-48).
+- Si dos administradores editan a la vez el mismo producto, gana la última escritura; no hay control de versiones.
 
 ## Pruebas y calidad
 
@@ -174,7 +254,7 @@ Desde `api/`:
 | `npm run typecheck` | Comprueba los tipos de TypeScript |
 | `npm run build` | Compila la API |
 
-Desde `web/` están `npm run lint:check`, `npm run typecheck`, `npm test` (pruebas del cliente HTTP y del flujo de sesión) y `npm run build`.
+Desde `web/` están `npm run lint:check`, `npm run typecheck`, `npm test` (pruebas del cliente HTTP, la sesión y las pantallas de productos con una API simulada) y `npm run build`.
 
 Para ejecutar lint, tipos, pruebas y la validación de las especificaciones antes de cada commit, se activa el hook versionado una sola vez: `git config core.hooksPath .githooks` (ver `.githooks/README.md`).
 
@@ -182,8 +262,8 @@ Para ejecutar lint, tipos, pruebas y la validación de las especificaciones ante
 
 | Ruta | Contenido |
 |---|---|
-| `api/` | API en NestJS: autenticación, entidades, migraciones y la carga inicial |
-| `web/` | Aplicación en Next.js: inicio y cierre de sesión |
+| `api/` | API en NestJS: autenticación, productos y categorías, entidades, migraciones y la carga inicial |
+| `web/` | Aplicación en Next.js: sesión y pantallas de productos |
 | `data/` | CSV con el catálogo inicial |
 | `docs/` | Lineamientos de código (Clean Code y SOLID) |
 | `ia/` | Uso de la IA: decisiones, planes y prompts |

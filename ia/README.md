@@ -66,3 +66,8 @@ Esta documentación solo registra conversaciones y decisiones que ocurrieron de 
 | Revisión con `/code-review high` antes de unir HU-01 | Aceptado | Encontró 7 hallazgos (4 importantes y 3 menores) y se resolvieron todos: números de línea con CRLF, categoría ambigua, carácter nulo, comillas sueltas, configuración de usuarios fuera de la transacción, mensaje cuando faltan las migraciones y parámetros `readonly` |
 
 Esta tabla se amplía al cerrar cada historia.
+| Dejar el `RolesGuard` para HU-04 | Modificado | Se adelanta a HU-02: crear, editar y eliminar son solo de `admin` desde el primer día; HU-04 queda en la vista del manager y sus 403 (D-43) |
+| Copiar el `id` en `source_id` para los productos nuevos | Descartado | Mezcla dos conceptos; la migración permite nulo (D-44) |
+| Aceptar fechas y autores en el cuerpo del alta y la edición | Descartado | Se rechazan con 400 y los fija el servidor, con el correo de la sesión (D-45, D-46) |
+| Listado como arreglo completo | Descartado | Se pagina en el servidor y el aviso de UPC duplicado consulta por `?upcCode=` (D-42) |
+| Mostrar siempre el detalle técnico de un error inesperado | Modificado | Solo fuera de producción y sin traza; siempre con `requestId` (D-47) |
