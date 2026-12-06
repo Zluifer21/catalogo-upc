@@ -34,6 +34,7 @@ Esta documentación solo registra conversaciones y decisiones que ocurrieron de 
 | `prompts/` | Prompts usados, con resultado y evaluación |
 | `decisiones.md` | Registro de decisiones (D-01…) con motivo y alternativa descartada |
 | `../.githooks/` | Hook `pre-commit` con las validaciones antes de cada commit (ver su README) |
+| `verificaciones/` | Recorrido de los escenarios de cada historia contra el comportamiento real |
 | `../docs/` | Lineamientos de código: Clean Code, SOLID y convenciones de NestJS |
 
 ## Qué propuso la IA y qué se decidió
@@ -58,5 +59,7 @@ Esta documentación solo registra conversaciones y decisiones que ocurrieron de 
 | Guardar `added_by` y `modified_by` como texto y no como clave foránea a `users` | Aceptado | Los autores del CSV no son usuarios de la aplicación; una clave foránea rechazaría todas las filas (D-26) |
 | Instalar `@nestjs/config` 12 y `@nestjs/typeorm` 12 junto con NestJS 11 | Modificado | Son solo ESM y no cargan desde CommonJS en Node 20 ni en Jest. Se detectó con la primera prueba de integración y se pasó a las líneas 4 y 11 (D-28) |
 | Rechazar las filas con valores que no caben en el modelo, para que no aborten la carga | Aceptado | Un valor largo habría hecho fallar toda la transacción en vez de ir a cuarentena |
+
+| Revisión con `/code-review high` antes de unir HU-01 | Aceptado | Encontró 7 hallazgos (4 importantes y 3 menores) y se resolvieron todos: números de línea con CRLF, categoría ambigua, carácter nulo, comillas sueltas, configuración de usuarios fuera de la transacción, mensaje cuando faltan las migraciones y parámetros `readonly` |
 
 Esta tabla se amplía al cerrar cada historia.

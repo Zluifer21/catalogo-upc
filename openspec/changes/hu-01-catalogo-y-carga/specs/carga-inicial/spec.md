@@ -21,7 +21,7 @@ El sistema SHALL registrar cada fila del CSV en una tabla de importación con su
 - **THEN** existen 120 registros de importación, uno por fila, cada uno con su estado y motivos
 
 ### Requirement: Solo las filas válidas llegan al catálogo
-El sistema SHALL cargar en el catálogo únicamente las filas con 9 columnas, descripción no vacía, UPC de 12 dígitos, categoría y subcategoría informadas, subcategoría perteneciente a la categoría, autores informados, `Id` entero válido, fechas ISO 8601 UTC reales con `UpdatedDate` no anterior a `DateAdded` y valores que quepan en el modelo de datos (descripción hasta 200 caracteres, categoría hasta 20, subcategoría hasta 30 y autores hasta 100).
+El sistema SHALL cargar en el catálogo únicamente las filas con datos completos, bien formados y coherentes entre sí, y SHALL rechazar las demás indicando el motivo, sin corregirlas. Las reglas concretas se definen en los escenarios.
 
 #### Scenario: UPC en notación científica
 - **WHEN** una fila trae el UPC `4.24E+11`
@@ -34,6 +34,14 @@ El sistema SHALL cargar en el catálogo únicamente las filas con 9 columnas, de
 #### Scenario: Categoría o subcategoría vacía
 - **WHEN** una fila no trae categoría o no trae subcategoría
 - **THEN** la fila queda rechazada con el motivo correspondiente
+
+#### Scenario: Código de categoría con guion
+- **WHEN** una fila indica la categoría `A-B` y la subcategoría `A-B-1`
+- **THEN** la fila queda rechazada porque el código de categoría no puede contener guion, de modo que la categoría de una subcategoría sea siempre inequívoca
+
+#### Scenario: Carácter nulo
+- **WHEN** una fila trae un carácter nulo en cualquier campo
+- **THEN** la fila queda rechazada con ese motivo, se guarda su contenido original con el carácter escrito como texto y la carga continúa con las demás
 
 #### Scenario: Subcategoría de otra categoría
 - **WHEN** una fila indica la categoría `BEB` y la subcategoría `LAC-LEC`
@@ -51,9 +59,13 @@ El sistema SHALL cargar en el catálogo únicamente las filas con 9 columnas, de
 - **WHEN** una fila no trae descripción
 - **THEN** la fila queda rechazada con el motivo descripción vacía
 
+#### Scenario: Autor vacío o Id inválido
+- **WHEN** una fila no trae el autor del alta o de la modificación, o su `Id` no es un número entero
+- **THEN** la fila queda rechazada con el motivo correspondiente
+
 #### Scenario: Valor que no cabe en el modelo
-- **WHEN** una fila trae una descripción de más de 200 caracteres
-- **THEN** la fila queda rechazada con el motivo descripción demasiado larga y la carga continúa con las demás
+- **WHEN** una fila trae una descripción de más de 200 caracteres, una categoría de más de 20, una subcategoría de más de 30 o un autor de más de 100
+- **THEN** la fila queda rechazada con el motivo de valor demasiado largo y la carga continúa con las demás
 
 #### Scenario: Fila con columnas de más
 - **WHEN** una fila tiene más de 9 columnas porque una coma no está entre comillas
@@ -120,6 +132,18 @@ El sistema SHALL terminar con un código de salida distinto de cero y un mensaje
 #### Scenario: CSV ausente
 - **WHEN** se ejecuta la carga y el archivo CSV no existe
 - **THEN** el comando termina con error y un mensaje que indica la ruta esperada, y no se modifica la base de datos
+
+#### Scenario: Comillas sin cerrar
+- **WHEN** el archivo tiene unas comillas que nunca se cierran
+- **THEN** el comando termina con error y un mensaje claro, porque el resto del archivo ya no se puede interpretar, y no se modifica la base de datos
+
+#### Scenario: Comilla dentro de un campo sin comillas
+- **WHEN** una descripción incluye una comilla, como `Tubo 2" PVC`, sin estar entre comillas
+- **THEN** la comilla se conserva como texto y las demás filas se cargan con normalidad
+
+#### Scenario: Configuración de usuarios incompleta
+- **WHEN** falta una variable `SEED_*` del `.env`
+- **THEN** el comando termina con error antes de leer o modificar la base de datos
 
 #### Scenario: Encabezado distinto
 - **WHEN** se ejecuta la carga con un archivo cuyo encabezado no coincide con las nueve columnas esperadas
