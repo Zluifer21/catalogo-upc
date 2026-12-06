@@ -194,9 +194,9 @@ Todas las rutas exigen sesión (cookie o `Authorization: Bearer`). Leer es para 
 
 Parámetros del listado, todos opcionales: `page` (por defecto 1), `pageSize` (por defecto 20, máximo 100), `q` (texto en la descripción o el UPC), `categoryCode`, `subCategoryCode` y `upcCode` (coincidencia exacta). El orden es la última modificación y, en un empate, el `id`, ambos descendentes.
 
-El cuerpo de `POST` y `PUT` lleva solo `upcCode`, `upcDescription`, `categoryCode` y `subCategoryCode`. El autor y las fechas los fija el servidor: el correo del usuario de la sesión y la hora del servidor en UTC. Enviar `id`, `sourceId`, `dateAdded`, `addedBy`, `updatedDate` o `modifiedBy` da 400. Los códigos de categoría y subcategoría se normalizan (sin espacios, en mayúsculas); el UPC nunca se corrige.
+El cuerpo de `POST` y `PUT` lleva solo `upcCode`, `upcDescription`, `categoryCode` y `subCategoryCode`. El autor y las fechas los fija el servidor: el correo del usuario de la sesión y la hora del servidor en UTC. Enviar `id`, `sourceId`, `dateAdded`, `addedBy`, `updatedDate` o `modifiedBy` da 400. Los códigos de categoría y subcategoría se normalizan (sin espacios, en mayúsculas); del UPC solo se quitan los espacios de los bordes y sus dígitos nunca se corrigen.
 
-Todo error responde `{ statusCode, message, error, requestId }` y la cabecera `X-Request-Id`, para rastrear la petición en los registros. En producción (`NODE_ENV=production`) un error inesperado muestra un mensaje genérico; fuera de producción incluye también el detalle técnico, nunca la traza.
+Todo error responde `{ statusCode, message, error, requestId }` y la cabecera `X-Request-Id`, para rastrear la petición en los registros. Un error inesperado incluye el detalle técnico solo con `NODE_ENV=development` o `NODE_ENV=test`; con cualquier otro valor, o sin él, muestra un mensaje genérico. La traza nunca se envía.
 
 ```bash
 # Iniciar sesión como administrador (con la API en marcha, ver «Autenticación»)

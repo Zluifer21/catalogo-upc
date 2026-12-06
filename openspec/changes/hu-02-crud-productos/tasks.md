@@ -37,9 +37,9 @@
 
 ## 7. Cierre de la historia
 
-- [ ] 7.1 Ejecutar `/code-review high` sobre la rama, resolver los hallazgos pertinentes y anotar con su motivo los que se descartan
-- [ ] 7.2 Ejecutar `openspec validate --strict`, el build, el lint, los tipos, las pruebas unitarias y las de integración de la API y de la web, y verificar que todo pasa
-- [ ] 7.3 Recorrer los escenarios de los dos specs contra el comportamiento real y registrar el resultado en `ia/verificaciones/HU-02.md`
+- [x] 7.1 Ejecutar `/code-review high` sobre la rama, resolver los hallazgos pertinentes y anotar con su motivo los que se descartan
+- [x] 7.2 Ejecutar `openspec validate --strict`, el build, el lint, los tipos, las pruebas unitarias y las de integración de la API y de la web, y verificar que todo pasa
+- [x] 7.3 Recorrer los escenarios de los dos specs contra el comportamiento real y registrar el resultado en `ia/verificaciones/HU-02.md`
 
 ## Workflow follow-up
 

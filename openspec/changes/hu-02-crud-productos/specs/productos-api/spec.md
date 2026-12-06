@@ -105,6 +105,10 @@ El sistema SHALL rechazar con 400 y un mensaje por campo cualquier producto sin 
 - **WHEN** el `upcCode` es `4.24E+11`, `32871O122691`, `10433218194` o un número en lugar de texto
 - **THEN** la respuesta es 400 y el UPC no se corrige
 
+#### Scenario: UPC con espacios en los bordes
+- **WHEN** el `upcCode` llega con espacios o saltos de línea al inicio o al final
+- **THEN** se recortan antes de validarse y los dígitos no se modifican
+
 #### Scenario: UPC con cero inicial
 - **WHEN** se crea un producto con el UPC `010433218194`
 - **THEN** se guarda y se devuelve con el cero inicial
@@ -171,7 +175,7 @@ El sistema SHALL eliminar un producto con `DELETE /products/:id` y responder 204
 - **THEN** la respuesta es 204 y el producto ya no aparece en el listado ni en su detalle
 
 #### Scenario: Producto inexistente
-- **WHEN** se elimina un `id` que no existe
+- **WHEN** se elimina un `id` que no existe, incluso uno fuera del rango de enteros
 - **THEN** la respuesta es 404
 
 #### Scenario: GET no elimina
@@ -225,19 +229,23 @@ El sistema SHALL listar las categorías en `GET /categories` y las subcategoría
 - **THEN** la respuesta es 404, porque esas rutas no existen
 
 ### Requirement: Formato de los errores
-El sistema SHALL responder todo error con `statusCode`, `message` y `requestId`, SHALL incluir el mismo identificador en la cabecera `X-Request-Id` de toda respuesta, y SHALL ocultar el detalle técnico de un error inesperado cuando `NODE_ENV` es `production`.
+El sistema SHALL responder todo error con `statusCode`, `message` y `requestId`, SHALL incluir el mismo identificador en la cabecera `X-Request-Id` de toda respuesta, y SHALL mostrar el detalle técnico de un error inesperado solo cuando `NODE_ENV` es `development` o `test`, y ocultarlo con cualquier otro valor o si no está definido. Un error 4xx originado fuera de Nest, como un cuerpo demasiado grande, SHALL conservar su código.
 
 #### Scenario: Error de validación
 - **WHEN** una petición no supera la validación
 - **THEN** la respuesta lleva `statusCode` 400, el mensaje y el `requestId` igual a la cabecera `X-Request-Id`
 
-#### Scenario: Error inesperado fuera de producción
-- **WHEN** ocurre un error inesperado y `NODE_ENV` no es `production`
+#### Scenario: Error inesperado en desarrollo o pruebas
+- **WHEN** ocurre un error inesperado y `NODE_ENV` es `development` o `test`
 - **THEN** la respuesta es 500 con el mensaje técnico del error y, si existe, el detalle del motor de base de datos, sin traza de pila
 
-#### Scenario: Error inesperado en producción
-- **WHEN** ocurre un error inesperado y `NODE_ENV` es `production`
+#### Scenario: Error inesperado en producción o sin configurar
+- **WHEN** ocurre un error inesperado y `NODE_ENV` es `production`, otro valor o no está definido
 - **THEN** la respuesta es 500 con un mensaje genérico y el `requestId`, sin detalle técnico
+
+#### Scenario: Cuerpo demasiado grande
+- **WHEN** el cuerpo de la petición supera el límite de tamaño
+- **THEN** la respuesta es 413 con el `requestId`, y no 500
 
 #### Scenario: El detalle queda en el registro
 - **WHEN** ocurre un error inesperado
