@@ -39,6 +39,10 @@ El sistema SHALL describir en el documento cada ruta de autenticación, producto
 - **WHEN** se consulta una operación del documento
 - **THEN** declara su respuesta de éxito con el esquema del cuerpo y los errores que puede devolver (400, 401, 403, 404, 409 y 503 según corresponda) con el formato de error común
 
+#### Scenario: Descripciones de error fieles
+- **WHEN** se consulta la respuesta 401 del login y la 403 del login o del logout
+- **THEN** el 401 habla de credenciales inválidas, no de sesión, y el 403 de la defensa CSRF, no del rol `admin`
+
 #### Scenario: Cuerpos con ejemplo
 - **WHEN** se consulta el cuerpo del login, del alta o de la edición
 - **THEN** el esquema indica los campos obligatorios, sus límites y un ejemplo válido
@@ -68,6 +72,10 @@ El sistema SHALL permitir ejecutar desde la interfaz de Swagger el login y las o
 #### Scenario: Cabecera de defensa CSRF
 - **WHEN** se ejecuta una operación `POST`, `PUT` o `DELETE` desde la interfaz
 - **THEN** la petición lleva `X-Requested-With` y no recibe un 403 por esa causa
+
+#### Scenario: Origen de la propia interfaz
+- **WHEN** se ejecuta una operación que modifica datos desde la interfaz, y el navegador envía como `Origin` el de la propia API
+- **THEN** la defensa CSRF lo acepta mientras la documentación está publicada, y lo rechaza con 403 con cualquier otro origen ajeno, con la documentación sin publicar o sin la cabecera
 
 #### Scenario: Cabecera documentada
 - **WHEN** se consulta una operación de escritura en el documento

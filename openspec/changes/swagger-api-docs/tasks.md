@@ -22,9 +22,9 @@
 
 ## 5. Cierre de la historia
 
-- [ ] 5.1 Ejecutar `/code-review high` sobre la rama, resolver los hallazgos pertinentes y anotar con su motivo los que se descartan
-- [ ] 5.2 Ejecutar `openspec validate --strict`, el build, el lint, los tipos y las pruebas unitarias y de integración de la API y de la web, y verificar que todo pasa
-- [ ] 5.3 Recorrer los escenarios del spec contra el comportamiento real y registrar el resultado en `ia/verificaciones/swagger.md`
+- [x] 5.1 Ejecutar `/code-review high` sobre la rama, resolver los hallazgos pertinentes y anotar con su motivo los que se descartan
+- [x] 5.2 Ejecutar `openspec validate --strict`, el build, el lint, los tipos y las pruebas unitarias y de integración de la API y de la web, y verificar que todo pasa
+- [x] 5.3 Recorrer los escenarios del spec contra el comportamiento real y registrar el resultado en `ia/verificaciones/swagger.md`
 
 ## Workflow follow-up
 

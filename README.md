@@ -338,7 +338,7 @@ Cómo probarla:
 2. Abrir `POST /auth/login`, pulsar **Try it out** y **Execute** con el ejemplo (`admin@prueba.local`). La sesión queda en la cookie `access_token` del navegador y las demás operaciones ya la usan; con `manager@prueba.local` se comprueba que las escrituras responden 403.
 3. Como alternativa, copiar el `accessToken` de la respuesta y pegarlo en **Authorize**, en el esquema `bearer`.
 
-La interfaz añade sola la cabecera `X-Requested-With` a las operaciones que modifican datos (la defensa CSRF de la API la exige), y cada operación indica si es pública, si necesita sesión o el rol `admin`, y qué errores puede devolver.
+La interfaz añade sola la cabecera `X-Requested-With` a las operaciones que modifican datos (la defensa CSRF de la API la exige) y, mientras la documentación está publicada, la API acepta el origen desde el que se sirve (`http://localhost:3000`), además del de la web, y cada operación indica si es pública, si necesita sesión o el rol `admin`, y qué errores puede devolver.
 
 La documentación se publica solo con `NODE_ENV=development` o `NODE_ENV=test` (el valor del `.env` de desarrollo): con cualquier otro valor, o sin él, `/docs` y `/docs-json` responden 404. Es el mismo criterio que el detalle de los errores, y evita publicar sin sesión el mapa completo de la API. Por eso el contenedor del perfil `app`, que usa `NODE_ENV=production`, no la expone.
 

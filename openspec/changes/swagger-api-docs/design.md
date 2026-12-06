@@ -26,6 +26,8 @@ La API expone `auth`, `products`, `categories` y `health`, con guards globales (
 
 **5. La defensa CSRF se resuelve en la interfaz.** Las peticiones que modifican datos requieren `X-Requested-With` (D-34). La interfaz de Swagger añade esa cabecera con un interceptor de peticiones, así «Try it out» no recibe un 403 inexplicable. El documento también la declara como parámetro de cabecera de las escrituras, para quien use otra herramienta.
 
+**5 bis. El origen de la propia interfaz.** Un navegador envía `Origin` en los `POST`, `PUT` y `DELETE` incluso al mismo origen, y la defensa CSRF solo aceptaba `CORS_ORIGIN` (el de la web, `:3001`): «Try it out» habría recibido 403 «Origen no permitido». Mientras la documentación está publicada, el guard acepta además el origen de la propia API (`protocolo://Host` de la petición). Una página de otro sitio no puede enviar ese `Origin`, así que la defensa no se debilita; sin documentación publicada la excepción no existe. El guard lee `NODE_ENV` una sola vez al arrancar, como `configureApp`.
+
 **6. Modelos de respuesta como clases descriptivas.** Las respuestas son hoy interfaces, que no existen en tiempo de ejecución. Se crean clases solo con `@ApiProperty` (producto, página, categoría, subcategoría, error, salud, sesión) que el servicio no usa. Una prueba compara las claves de cada clase con las de una respuesta real, para que no se separen.
 
 **7. Una prueba de completitud.** Se enumeran las rutas registradas en Nest y se exige que cada una tenga su operación en el documento; así un endpoint nuevo sin documentar hace fallar las pruebas. El documento se valida además con un validador de OpenAPI (dependencia de desarrollo).
