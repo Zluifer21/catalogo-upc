@@ -2,8 +2,8 @@
 
 ## 1. Modelo y reglas compartidas
 
-- [ ] 1.1 Crear la migración que permite `source_id` nulo (con su reversión) y reflejarlo en la entidad; verificar con `psql \d products` que la columna admite nulos, que `migration:revert` la restaura y que los 107 productos conservan su valor
-- [ ] 1.2 Extraer el patrón del UPC y los límites de longitud a un módulo `product-rules` y hacer que las reglas de importación lo usen; verificar que las pruebas de importación (unitarias y de integración) siguen pasando sin cambios y que la carga del CSV da el mismo resultado: 107 cargadas, 2 duplicadas y 11 rechazadas
+- [x] 1.1 Crear la migración que permite `source_id` nulo (con su reversión) y reflejarlo en la entidad; verificar con `psql \d products` que la columna admite nulos, que `migration:revert` la restaura y que los 107 productos conservan su valor
+- [x] 1.2 Extraer el patrón del UPC y los límites de longitud a un módulo `product-rules` y hacer que las reglas de importación lo usen; verificar que las pruebas de importación (unitarias y de integración) siguen pasando sin cambios y que la carga del CSV da el mismo resultado: 107 cargadas, 2 duplicadas y 11 rechazadas
 
 ## 2. Errores y control por rol
 
