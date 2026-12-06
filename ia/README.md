@@ -1,0 +1,40 @@
+# Uso de IA en esta prueba
+
+## Herramientas
+
+| Herramienta | Uso |
+|---|---|
+| Claude Code (CLI), modelo Claude Sonnet 5.5 | Lectura del enunciado, análisis de riesgos, redacción de planes y especificaciones, implementación y verificación |
+| OpenSpec | Desarrollo guiado por especificaciones: un cambio por historia de usuario (propuesta, diseño, tareas, archivo) |
+
+Esta documentación solo registra conversaciones y decisiones que ocurrieron de verdad.
+
+## Modelo de trabajo
+
+- **Orquestador (persona):** define las decisiones, aprueba cada propuesta antes de implementarla y revisa cada diff antes de unirlo a `main`.
+- **Agente (Claude Code):** analiza, propone, redacta especificaciones, implementa y ejecuta las verificaciones.
+- **Reglas del agente:** `CLAUDE.md` en la raíz del repo.
+- **Método:** una rama por historia (`change/HU-0X-...`) con commits pequeños, unida a `main` con `merge --no-ff`. Cada commit lleva trailers `Change:`, `Spec:` y `Decision:`. Detalle en `planes/00-plan-maestro.md`.
+
+## Contenido de la carpeta
+
+| Ruta | Contenido |
+|---|---|
+| `planes/` | Plan maestro y diseños generados |
+| `prompts/` | Prompts usados, con resultado y evaluación |
+| `decisiones.md` | Registro de decisiones (D-01…) con motivo y alternativa descartada |
+
+## Qué propuso la IA y qué se decidió
+
+| Propuesta de la IA | Resultado | Motivo |
+|---|---|---|
+| Leer el PDF con un extractor propio | Modificado | Salió incompleto (frases cortadas). El orquestador generó una versión en Markdown y la IA trabajó con esa |
+| La API firma el JWT con su propio secreto e ignora `X-Jwt-Secret` | Modificado | El orquestador pidió ir más lejos: sesión con cookie HttpOnly, lo más seguro posible (D-01, D-02) |
+| Mantener `GET /auth/login` y `GET /products/:id/delete` como alias | Descartado | El orquestador prefirió solo `POST` y `DELETE` y documentar la decisión (D-03, D-04) |
+| Aceptar `token` en el body como respaldo | Descartado | El token viaja solo en cookie o `Authorization: Bearer` (D-05) |
+| Token con expiración configurable y mensaje de login genérico | Aceptado | Reduce el riesgo de un token robado y la enumeración de usuarios (D-06) |
+| Normalizar lo seguro del CSV y poner el resto en cuarentena | Aceptado | Cumple "no perder registros" sin romper la unicidad del UPC (D-11) |
+| Filas 111 y 118 del CSV a cuarentena | Aceptado | No se adivinan datos |
+| UPC como `CHAR(12)` en lugar de numérico | Aceptado | Evita perder ceros a la izquierda y colisiones (D-08) |
+
+Esta tabla se amplía al cerrar cada historia.

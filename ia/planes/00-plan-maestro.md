@@ -1,0 +1,159 @@
+# Plan maestro – Catálogo de Productos UPC
+
+Plan de trabajo del proyecto: decisiones, método y orden de entrega por historia de usuario.
+
+## 1. Principios
+
+1. Entregar la funcionalidad de HU-01 a HU-04 con una arquitectura limpia, mantenible y fácil de levantar.
+2. Seguridad por defecto: sesión, contraseñas, validación y manejo de errores se diseñan con buenas prácticas. Cada decisión queda registrada (sección 3 y `ia/decisiones.md`).
+3. Los datos dudosos del CSV se conservan en cuarentena con su motivo; no se corrigen a ciegas.
+4. Cambios en commits pequeños y trazables. `ia/` registra qué propuso la IA y qué se decidió.
+5. Cada decisión se puede explicar y modificar en vivo.
+
+## 2. Stack y estructura
+
+- API: NestJS + TypeScript + TypeORM (migraciones) + class-validator + helmet + @nestjs/throttler.
+- Web: Next.js (App Router) + TypeScript.
+- BD: PostgreSQL 16 (`docker-compose.yml` entregado, puerto solo en `127.0.0.1`).
+
+```
+catalogo-upc/
+├─ api/            NestJS
+├─ web/            Next.js
+├─ ia/             README.md, prompts/, planes/
+├─ docker-compose.yml
+├─ .env            (valores solo de desarrollo, se incluye por exigencia de la prueba)
+├─ .env.example
+└─ README.md
+```
+
+## 3. Decisiones de diseño y seguridad
+
+| Tema | Enfoque adoptado | Motivo |
+|---|---|---|
+| Secreto del JWT | La API firma y valida con su propio secreto de `.env`. El header `X-Jwt-Secret` se acepta pero no se usa | Si el cliente elige el secreto, cualquiera puede emitir un token con rol admin |
+| Almacén de la sesión | Cookie HttpOnly (sección 4) | El token no es accesible desde JavaScript, lo que limita el impacto de un XSS |
+| Transporte del token | Cookie o `Authorization: Bearer`; nunca en el body | Separa credenciales de datos y evita fugas en logs |
+| Login | `POST /auth/login` con credenciales en el body | Las URL quedan en logs, historial y proxies |
+| Expiración | `JWT_EXPIRES_IN` configurable (8 h por defecto); la cookie usa el mismo `Max-Age` | Acota la vida de un token robado |
+| Contraseñas | Hash con bcrypt o argon2; sin consulta de contraseñas, solo *reset* | Una filtración de la BD no expone contraseñas |
+| Errores de login | Mensaje único "Credenciales inválidas" | Evita enumerar usuarios |
+| Auditoría | La API fija autor y fechas con el usuario de la sesión y el reloj del servidor; el Front solo los muestra | El cliente no puede falsificar quién y cuándo |
+| Errores de la API | Fuera de producción: mensaje y código. En producción: mensaje genérico y `requestId`. Nunca el stack | No exponer SQL, rutas ni estructura interna |
+| Borrado | `DELETE /products/:id` | Una operación destructiva no debe ejecutarse con `GET` (prefetch, crawlers) |
+| Duplicados de UPC | La restricción única en BD (respuesta 409) es la fuente de verdad; el Front consulta por UPC | Es atómico y escala, a diferencia de bajar todo el listado |
+| `UpcCode` | `CHAR(12)` con `CHECK (upc_code ~ '^[0-9]{12}$')` | Un entero pierde los ceros a la izquierda y genera colisiones |
+| Carga inicial | Comando CLI (`npm run seed`) | Evita un endpoint de escritura masiva sin autenticación |
+| Origen de las peticiones | El Front reenvía `/api/*` a la API (mismo origen); CORS restringido con `CORS_ORIGIN` | Las cookies exigen origen explícito y reduce la superficie |
+
+## 4. Seguridad de sesión (cookies HttpOnly)
+
+- **Login:** `POST /auth/login` valida credenciales y responde `Set-Cookie` con el JWT. Atributos: `HttpOnly`, `SameSite=Strict`, `Path=/`, `Secure` controlado por `COOKIE_SECURE` (true fuera de desarrollo local), sin `Domain`.
+- **JWT:** HS256 con secreto del servidor; algoritmo fijado explícitamente al verificar; claims `sub`, `role`, `iat`, `exp`, `jti`.
+- **Mismo origen:** Next.js reenvía `/api/*` a la API con `rewrites`. El navegador solo habla con un origen: no hay CORS abierto ni cookies cross-site.
+- **CSRF:** `SameSite=Strict` + validación de `Origin`/`Sec-Fetch-Site` + header personalizado obligatorio (`X-Requested-With`) en métodos que modifican datos.
+- **Sesión en el Front:** como el token no es legible, el Front consulta `GET /auth/me` ({email, rol}) y lo guarda solo en memoria (React context). No se escribe nada sensible en `localStorage`.
+- **Logout:** `POST /auth/logout` borra la cookie (mismo `Path`, `Max-Age=0`).
+- **Autorización:** `AuthGuard` (cookie o `Authorization: Bearer` para curl/Postman) + `RolesGuard`. El usuario se revalida contra la BD en cada request (permite desactivar usuarios).
+- **Endurecimiento:** `helmet`, CSP en el Front, throttling en `/auth/login`, `ValidationPipe` con `whitelist` y `forbidNonWhitelisted`, sin `dangerouslySetInnerHTML`, sin logs de credenciales.
+
+## 5. Modelo de datos
+
+- `categories(code PK, name)`
+- `subcategories(code PK, category_code FK → categories, name)`
+- `products(id PK, source_id int NULL, upc_code char(12) UNIQUE, upc_description, subcategory_code FK, date_added timestamptz, updated_date timestamptz, added_by, modified_by)`
+  La categoría se obtiene por la subcategoría; la API valida que `categoryCode` coincida.
+  `source_id` no es único: el CSV repite Ids (2 y 50).
+- `users(id uuid PK, email UNIQUE, password_hash, role enum('admin','manager'), is_active)`
+- `import_runs(id, started_at, finished_at, summary jsonb)`
+- `import_rows(id, run_id FK, line_number, raw jsonb, status enum('loaded','normalized','rejected','duplicate'), reasons text[], product_id NULL)`
+  Guarda las 120 filas tal como llegan → "no perdemos ningún registro" sin romper la unicidad.
+
+## 6. Carga inicial (CLI idempotente)
+
+- Comando: `npm run seed` (documentado en README). Crea usuarios admin y manager (contraseñas hasheadas).
+- Idempotencia: `upsert` por `upc_code`; categorías y subcategorías por `code`.
+- Resumen: filas leídas, cargadas, normalizadas, rechazadas, duplicadas; categorías, subcategorías y productos creados.
+
+Reglas propuestas (se confirman al implementar):
+
+| Caso en el CSV | Acción |
+|---|---|
+| Espacios al inicio o final (UPC, textos) | Normaliza (trim) |
+| Códigos en minúscula (`lac`, `lac-yog`) | Normaliza a mayúscula |
+| UPC de 11 dígitos (cero inicial perdido) | Rellena con ceros; si choca con otro UPC, la segunda fila va a cuarentena |
+| UPC con notación científica (`4.24E+11`) o con letras (`32871O122691`) | Rechaza (irrecuperable) |
+| Fila idéntica repetida (Id 2) | Marca `duplicate`, no duplica |
+| Mismo UPC con otro producto | La primera fila gana; la otra queda `duplicate` con motivo |
+| Mismo `Id` con otro UPC y datos (Id 50) | Se cargan ambas; `source_id` no es único |
+| Categoría o subcategoría vacía; subcategoría que no pertenece a la categoría | Rechaza |
+| Fecha inválida (`2026-02-30`), formato distinto o `UpdatedDate < DateAdded` | Rechaza |
+| Descripción vacía (Id 111) | Rechaza (cuarentena, decidido) |
+| Coma sin comillas (Id 118): fila con columnas de más | Rechaza (cuarentena, decidido); no se reconstruye |
+
+## 7. API (REST)
+
+| Método | Ruta | Rol |
+|---|---|---|
+| POST | `/auth/login` · `/auth/logout` | público / sesión |
+| GET | `/auth/me` | sesión |
+| GET | `/products` (`?upcCode=` para búsqueda exacta) · `/products/:id` | admin, manager |
+| POST | `/products` | admin |
+| PUT | `/products/:id` | admin |
+| DELETE | `/products/:id` | admin |
+| GET | `/categories` · `/categories/:code/subcategories` | admin, manager |
+| GET | `/health` (extra) | público |
+
+Códigos: 400 validación, 401 sin sesión, 403 rol insuficiente, 404 no existe, 409 UPC duplicado. Fechas en ISO 8601 UTC.
+
+## 8. Front (Next.js)
+
+- Páginas: `/login`, `/products` (tabla con UPC, descripción, categoría, subcategoría, fecha de alta y de modificación), detalle, formulario crear/editar, confirmación de borrado.
+- Rol manager: sin botones de crear, editar ni eliminar (y la API devuelve 403 igualmente).
+- Selects Categoría → Subcategoría dependientes (HU-E3); validación de campos obligatorios en cliente y servidor; mensajes claros para 404 y 409.
+- Cliente HTTP único con `credentials: 'include'` y manejo central de 401 (redirige a login).
+
+## 9. Método de trabajo y orden de entrega
+
+**Rol del orquestador (persona):** define las decisiones, aprueba cada propuesta antes de implementarla y revisa cada diff antes del merge. **Agente (Claude Code):** redacta propuestas, implementa y corre las verificaciones. Subagentes baratos solo para revisión de solo lectura.
+
+**OpenSpec (spec-driven):** cada capacidad vive en `openspec/specs/` como *Requirements/Scenarios* (Given-When-Then). Cada historia es un cambio: `proposal.md` → `design.md` (incluye las decisiones de diseño y su motivo) → `tasks.md` → implementación → archivo.
+
+**Git:** una rama por historia, `change/HU-0X-...`, con commits pequeños. Se une a `main` con `merge --no-ff`; el merge es el hito de la historia. `git log --first-parent` muestra una línea por historia.
+
+**Commits:** Conventional Commits en inglés, con trailers `Change:`, `Spec:` y `Decision:` (IDs de `ia/decisiones.md`). Push al terminar cada rama.
+
+**Idioma:** código, identificadores, comentarios, mensajes de commit y nombres de rama en inglés, por convención. Todo texto dirigido al usuario (interfaz, mensajes de validación y de error de la API) y la documentación (README, `ia/`, artefactos de OpenSpec) en español.
+
+**Puertas antes de cada merge:** `openspec validate --strict`, build, lint, tests y prueba manual de los escenarios. Se marcan en el `tasks.md` del cambio. Este plan y `ia/` se actualizan antes del merge.
+
+**Evidencia en `ia/`:** `README.md` (modelo de trabajo y tabla Propuesta de la IA → Aceptado/Modificado/Descartado), `decisiones.md` (ADR con IDs), `prompts/` y `planes/`. Solo conversaciones reales, sin rutas locales ni datos personales. El enunciado (PDF y `.md`) no se publica; se cita por ID de historia.
+
+| Orden | Rama | Contenido | Estado |
+|---|---|---|---|
+| 0 | `bootstrap` | compose (127.0.0.1), `.env`, `.env.example`, `ia/`, `openspec init`, `CLAUDE.md` saneado | [ ] |
+| 1 | `change/HU-01-catalog-and-import` | modelo y migraciones, carga CLI idempotente con cuarentena, resumen, usuarios sembrados | [ ] |
+| 2 | `change/HU-03-authentication` | hash de contraseñas, login, cookie HttpOnly, guards, `/auth/me`, logout | [ ] |
+| 3 | `change/HU-02-products-crud` | API de productos, categorías y subcategorías, validaciones 400/404/409; Front: listado, detalle, formulario y borrado | [ ] |
+| 4 | `change/HU-04-manager-role` | `RolesGuard` en la API y UI de solo lectura | [ ] |
+| 5 | `change/HU-E1`, `HU-E2`, `HU-E3` | Jest, `/health`, selects dependientes (si alcanza el tiempo) | [ ] |
+| 6 | `docs-final` | README, supuestos y decisiones, tabla de trazabilidad, tag `v1.0-entrega` | [ ] |
+
+Trazabilidad final: HU → spec → rama → tests, publicada en el README.
+
+## 10. Decisiones de alcance
+
+1. Prioridad: primero HU-01 a HU-04; los extras (HU-E1 a HU-E3) solo si el tiempo lo permite.
+2. Endpoints: `POST /auth/login` y `DELETE /products/:id`; sin alias `GET` equivalentes.
+3. El token nunca va en el body: solo cookie HttpOnly o `Authorization: Bearer`.
+4. CSV: las filas con descripción vacía (Id 111) o con columnas de más (Id 118) van a cuarentena con su motivo.
+5. Usuarios iniciales: `admin` y `manager`, con contraseñas hasheadas y credenciales de ejemplo solo para desarrollo, documentadas en el README y en `.env`.
+
+Las diferencias respecto al enunciado se explican en la sección "Supuestos y decisiones" del README.
+
+## 11. Bitácora de actualizaciones
+
+- 2026-12-06 · Plan inicial: servidor firma el JWT, sesión por cookie HttpOnly, expiración configurable, mensaje de login genérico y cuarentena para filas dudosas del CSV.
+- 2026-12-06 · Decisiones de alcance cerradas: sin alias GET, sin token en el body, filas 111 y 118 a cuarentena y credenciales de ejemplo solo para desarrollo.
+- 2026-12-06 · Convención de idioma: commits, código y ramas en inglés; textos de usuario, documentación y artefactos de OpenSpec en español.
+- 2026-12-06 · Método de trabajo documentado: OpenSpec, una rama por historia con `merge --no-ff`, trailers en los commits, `ia/decisiones.md` y puertas de calidad. La checklist pasa de commits sueltos a ramas por historia.
