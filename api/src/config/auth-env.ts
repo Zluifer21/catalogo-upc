@@ -32,6 +32,27 @@ export function parseDurationSeconds(value: string): number {
   return Number(match[1]) * UNIT_SECONDS[match[2]];
 }
 
+function parseBoolean(key: string, value: string | undefined): boolean {
+  const normalized = value?.trim().toLowerCase();
+  if (!normalized || normalized === 'false') return false;
+  if (normalized === 'true') return true;
+  throw new Error(`${key} debe ser true o false (valor: "${value}").`);
+}
+
+/** Reduces a URL to its origin, so a trailing slash or path cannot break the comparison. */
+function parseOrigin(key: string, value: string): string {
+  try {
+    const url = new URL(value);
+    if (url.protocol === 'http:' || url.protocol === 'https:')
+      return url.origin;
+  } catch {
+    // falls through to the error below
+  }
+  throw new Error(
+    `${key} debe ser una dirección http o https, por ejemplo http://localhost:3001 (valor: "${value}").`,
+  );
+}
+
 function parsePositiveInteger(key: string, value: string): number {
   if (!/^\d+$/.test(value.trim()) || Number(value) < 1) {
     throw new Error(`${key} debe ser un entero positivo (valor: "${value}").`);
@@ -58,8 +79,11 @@ export function readAuthConfig(
     jwtExpiresInSeconds: parseDurationSeconds(
       get('JWT_EXPIRES_IN')?.trim() || DEFAULT_EXPIRES_IN,
     ),
-    cookieSecure: get('COOKIE_SECURE')?.trim().toLowerCase() === 'true',
-    corsOrigin: get('CORS_ORIGIN')?.trim() || DEFAULT_CORS_ORIGIN,
+    cookieSecure: parseBoolean('COOKIE_SECURE', get('COOKIE_SECURE')),
+    corsOrigin: parseOrigin(
+      'CORS_ORIGIN',
+      get('CORS_ORIGIN')?.trim() || DEFAULT_CORS_ORIGIN,
+    ),
     loginRateLimit: rateLimit
       ? parsePositiveInteger('LOGIN_RATE_LIMIT', rateLimit)
       : DEFAULT_LOGIN_RATE_LIMIT,

@@ -5,16 +5,13 @@ import { Repository } from 'typeorm';
 import { User } from '../users/user.entity';
 
 const BCRYPT_COST = 10;
-let decoyHash: string | undefined;
 
 /**
  * Hash compared against when the user does not exist, so that answering takes
  * about as long as for a real user and does not reveal which emails exist.
+ * Computed once at load, so no request pays for it.
  */
-function getDecoyHash(): string {
-  decoyHash ??= hashSync('contraseña-señuelo', BCRYPT_COST);
-  return decoyHash;
-}
+const DECOY_HASH = hashSync('contraseña-señuelo', BCRYPT_COST);
 
 /** Checks login credentials. Every failure looks the same to the caller. */
 @Injectable()
@@ -28,10 +25,7 @@ export class CredentialsService {
     const user = await this.users.findOne({
       where: { email: email.trim().toLowerCase() },
     });
-    const matches = await compare(
-      password,
-      user?.passwordHash ?? getDecoyHash(),
-    );
+    const matches = await compare(password, user?.passwordHash ?? DECOY_HASH);
     return user && user.isActive && matches ? user : null;
   }
 }

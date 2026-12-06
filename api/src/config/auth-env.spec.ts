@@ -48,6 +48,44 @@ describe('readAuthConfig', () => {
     ).toThrow('menos de 32 caracteres');
   });
 
+  it.each(['1', 'yes', 'on', 'verdadero'])(
+    'rejects COOKIE_SECURE=%s instead of silently disabling it',
+    (value) => {
+      expect(() =>
+        readAuthConfig(reader({ JWT_SECRET: SECRET, COOKIE_SECURE: value })),
+      ).toThrow('COOKIE_SECURE');
+    },
+  );
+
+  it('accepts COOKIE_SECURE=false and an empty value', () => {
+    for (const value of ['false', 'FALSE', '']) {
+      expect(
+        readAuthConfig(reader({ JWT_SECRET: SECRET, COOKIE_SECURE: value }))
+          .cookieSecure,
+      ).toBe(false);
+    }
+  });
+
+  it.each([
+    ['http://localhost:3001/', 'http://localhost:3001'],
+    ['https://tienda.example/app?x=1', 'https://tienda.example'],
+    ['HTTP://LocalHost:3001', 'http://localhost:3001'],
+  ])('normalizes CORS_ORIGIN %s to its origin', (value, origin) => {
+    expect(
+      readAuthConfig(reader({ JWT_SECRET: SECRET, CORS_ORIGIN: value }))
+        .corsOrigin,
+    ).toBe(origin);
+  });
+
+  it.each(['localhost:3001', 'ftp://host', 'no es una url'])(
+    'rejects CORS_ORIGIN=%s',
+    (value) => {
+      expect(() =>
+        readAuthConfig(reader({ JWT_SECRET: SECRET, CORS_ORIGIN: value })),
+      ).toThrow('CORS_ORIGIN');
+    },
+  );
+
   it('rejects an invalid rate limit', () => {
     expect(() =>
       readAuthConfig(reader({ JWT_SECRET: SECRET, LOGIN_RATE_LIMIT: '0' })),
