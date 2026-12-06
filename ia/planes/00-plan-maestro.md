@@ -135,7 +135,7 @@ Códigos: 400 validación, 401 sin sesión, 403 rol insuficiente, 404 no existe,
 | 0 | `bootstrap` | compose (127.0.0.1), `.env`, `ia/`, `openspec init` | [x] |
 | 1 | `change/HU-01-catalogo-y-carga` | modelo y migraciones, carga CLI idempotente con cuarentena, resumen, usuarios sembrados | [x] |
 | 2 | `change/HU-03-autenticacion` | login, cookie HttpOnly, guard global, `/auth/me`, logout, límite de intentos, `helmet`, defensa CSRF; esqueleto de Next.js con login y logout | [ ] |
-| 3 | `change/HU-02-crud-productos` | API de productos, categorías y subcategorías, validaciones 400/404/409; Front: listado, detalle, formulario y borrado | [ ] |
+| 3 | `change/HU-02-crud-productos` | API de productos (listado paginado, detalle, alta, edición y baja), categorías y subcategorías, validaciones 400/404/409, `RolesGuard`, formato de errores con `requestId`; Front: listado, detalle, formulario y borrado | [ ] |
 | 4 | `change/HU-04-rol-manager` | `RolesGuard` en la API y UI de solo lectura | [ ] |
 | 5 | `change/HU-E1`, `HU-E2`, `HU-E3` | Jest, `/health`, selects dependientes (si alcanza el tiempo) | [ ] |
 | 6 | `docs-final` | README, supuestos y decisiones, tabla de trazabilidad, tag `v1.0-entrega` | [ ] |
@@ -174,3 +174,4 @@ Las diferencias respecto al enunciado se explican en la sección "Supuestos y de
 - 2026-12-06 · HU-03 (implementación): servicios de tokens y credenciales (JWT HS256 con el algoritmo fijado; el mismo error para usuario inexistente, contraseña incorrecta y usuario desactivado), guard global con `@Public()` que revalida al usuario en la base, defensa CSRF, `helmet`, CORS restringido y límite de intentos. 38 pruebas de integración con mutaciones. CORS ante origen ajeno corregido (D-37).
 - 2026-12-06 · HU-03 (web): aplicación Next.js con proxy de mismo origen, cliente HTTP único, sesión solo en memoria, login y logout, cabeceras de seguridad y hook ampliado a `web/`. 36 pruebas con mutaciones (D-38 a D-40). README con el uso de la autenticación y las diferencias con el enunciado.
 - 2026-12-06 · HU-03 (revisión): `/code-review high` sobre la rama encontró 10 hallazgos (1 importante y 9 menores). Se resolvieron 8, cada uno con su prueba: correo del `seed` en minúsculas, hash ficticio calculado al cargar, `COOKIE_SECURE` y `CORS_ORIGIN` validados al arrancar, logout fallido sin aparentar cierre, servidor web sin el secreto y `seed` sin `JWT_SECRET`. Se descartaron 2 y se documentaron (D-41).
+- 2026-12-06 · HU-03 unida a `main` con `merge --no-ff`. Exploración de HU-02: listado paginado en el servidor, `RolesGuard` ya en HU-02, `source_id` nulo para los productos nuevos y el correo como autor (D-42 a D-47).
