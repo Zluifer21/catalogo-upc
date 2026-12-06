@@ -32,6 +32,8 @@ services:
     container_name: catalogo-upc-api
     profiles: ["app"]
     restart: unless-stopped
+    # Un proceso init reenvía SIGTERM a Node: sin él, `docker stop` esperaría 10 s y mataría la API.
+    init: true
     env_file: .env
     environment:
       NODE_ENV: production

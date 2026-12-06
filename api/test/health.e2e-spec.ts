@@ -47,13 +47,19 @@ describe('Health (integration)', () => {
       expect(response.body).toEqual({ status: 'ok', database: 'up' });
     });
 
+    it('also answers HEAD, with the same status and no body', async () => {
+      const response = await request(server()).head('/health');
+      expect(response.status).toBe(200);
+      expect(response.text ?? '').toBe('');
+    });
+
     it('carries a request id', async () => {
       const response = await request(server()).get('/health');
       expect(response.headers['x-request-id']).toBeTruthy();
     });
 
     it.each(['post', 'put', 'patch', 'delete'] as const)(
-      'offers nothing but GET: %s is 404',
+      'offers nothing but GET and HEAD: %s is 404',
       async (method) => {
         const response = await request(server())[method]('/health').set(CSRF);
         expect(response.status).toBe(404);
