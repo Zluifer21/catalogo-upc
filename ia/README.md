@@ -60,6 +60,8 @@ Esta documentación solo registra conversaciones y decisiones que ocurrieron de 
 | Instalar `@nestjs/config` 12 y `@nestjs/typeorm` 12 junto con NestJS 11 | Modificado | Son solo ESM y no cargan desde CommonJS en Node 20 ni en Jest. Se detectó con la primera prueba de integración y se pasó a las líneas 4 y 11 (D-28) |
 | Rechazar las filas con valores que no caben en el modelo, para que no aborten la carga | Aceptado | Un valor largo habría hecho fallar toda la transacción en vez de ir a cuarentena |
 
+| Cabeceras CORS solo para el origen configurado (HU-03) | Modificado | La primera versión con `origin` fijo respondía con el origen permitido también a otros sitios; se detectó con `curl` y se cambió por una función (D-37) |
+| Verificar el Front con pruebas de componentes en jsdom (HU-03) | Aceptado | No había navegador integrado en la sesión; se validaron con mutaciones y el recorrido en navegador real queda como paso manual (D-39) |
 | Revisión con `/code-review high` antes de unir HU-01 | Aceptado | Encontró 7 hallazgos (4 importantes y 3 menores) y se resolvieron todos: números de línea con CRLF, categoría ambigua, carácter nulo, comillas sueltas, configuración de usuarios fuera de la transacción, mensaje cuando faltan las migraciones y parámetros `readonly` |
 
 Esta tabla se amplía al cerrar cada historia.

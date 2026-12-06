@@ -31,8 +31,8 @@
 
 ## 6. Documentación
 
-- [ ] 6.1 Documentar en el README el uso de la autenticación (ejemplos con `curl` con cookie y con Bearer), cómo levantar la aplicación web y las diferencias con el enunciado; verificar que los comandos documentados funcionan tal como están escritos
-- [ ] 6.2 Registrar los hallazgos de la implementación en `ia/decisiones.md`, actualizar `ia/README.md` y el plan; verificar que cada decisión tiene su ID y motivo
+- [x] 6.1 Documentar en el README el uso de la autenticación (ejemplos con `curl` con cookie y con Bearer), cómo levantar la aplicación web y las diferencias con el enunciado; verificar que los comandos documentados funcionan tal como están escritos
+- [x] 6.2 Registrar los hallazgos de la implementación en `ia/decisiones.md`, actualizar `ia/README.md` y el plan; verificar que cada decisión tiene su ID y motivo
 
 ## 7. Cierre de la historia
 
