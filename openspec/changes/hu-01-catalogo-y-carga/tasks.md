@@ -8,9 +8,9 @@
 
 ## 2. Modelo de datos y migraciones
 
-- [ ] 2.1 Crear las entidades de categorías, subcategorías, productos, usuarios, `import_runs` e `import_rows`; verificar que `npm run build` compila
-- [ ] 2.2 Escribir la migración con claves foráneas, `UNIQUE` y el `CHECK` del UPC (`^[0-9]{12}$`) y exponer `npm run migration:run`; verificar con `psql \dt` que las tablas existen sobre una base vacía y que una segunda ejecución no cambia nada
-- [ ] 2.3 Probar las restricciones directamente en la base de datos con consultas de ejemplo; verificar que se rechazan un UPC de 11 dígitos, un UPC repetido, una subcategoría sin categoría y un producto con subcategoría inexistente, y que se conserva `010433218194`
+- [x] 2.1 Crear las entidades de categorías, subcategorías, productos, usuarios, `import_runs` e `import_rows`; verificar que `npm run build` compila
+- [x] 2.2 Escribir la migración con claves foráneas, `UNIQUE` y el `CHECK` del UPC (`^[0-9]{12}$`) y exponer `npm run migration:run`; verificar con `psql \dt` que las tablas existen sobre una base vacía y que una segunda ejecución no cambia nada
+- [x] 2.3 Probar las restricciones directamente en la base de datos con consultas de ejemplo; verificar que se rechazan un UPC de 11 dígitos, un UPC repetido, una subcategoría sin categoría y un producto con subcategoría inexistente, y que se conserva `010433218194`
 
 ## 3. Reglas de importación
 

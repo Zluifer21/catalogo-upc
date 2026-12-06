@@ -30,6 +30,8 @@ No existe código todavía: este cambio crea la API desde cero. La base de datos
 - `users(id uuid PK, email UNIQUE, password_hash, role, is_active)`, con `role` limitado a `admin` y `manager`.
 - `import_runs(id, started_at, finished_at, summary jsonb)` e `import_rows(id, run_id FK, line_number, raw jsonb, status, reasons text[], product_id)` con `status` en `loaded`, `normalized`, `rejected`, `duplicate` y `existing`.
 
+`added_by` y `modified_by` son texto (`NOT NULL`), sin clave foránea a `users`: los autores del CSV no son usuarios de la aplicación y el enunciado los define como texto. Cuando el CRUD (HU-02) fije el autor desde la sesión, guardará el identificador del usuario como texto, y el historial sobrevive aunque el usuario se desactive o elimine (D-26). Alternativa descartada: clave foránea a `users`, porque obligaría a crear usuarios ficticios para cada autor del CSV.
+
 Los productos no guardan la categoría: se obtiene por la subcategoría. Alternativa descartada: guardar `category_code` en el producto, porque duplica el dato y permite inconsistencias.
 
 **5. Relación subcategoría → categoría por convención del código.** El CSV no trae una tabla de relación. Una subcategoría pertenece a la categoría cuyo código es el prefijo de su propio código (`LAC-LEC` → `LAC`). Una fila es válida solo si cumple esa convención. Se verificó sobre las 120 filas: la única violación es la de `BEB` con `LAC-LEC`. Alternativa descartada: inferir la categoría por mayoría de filas, porque es más compleja y puede aprobar datos incorrectos.

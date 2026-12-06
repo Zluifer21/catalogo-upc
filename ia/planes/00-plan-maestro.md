@@ -61,7 +61,7 @@ catalogo-upc/
 
 - `categories(code PK)`  (el `code` es el identificador y el nombre; no hay campo de nombre aparte)
 - `subcategories(code PK, category_code FK → categories)`
-- `products(id PK, source_id int NULL, upc_code char(12) UNIQUE, upc_description, subcategory_code FK, date_added timestamptz, updated_date timestamptz, added_by, modified_by)`
+- `products(id PK, source_id int, upc_code char(12) UNIQUE, upc_description, subcategory_code FK, date_added timestamptz, updated_date timestamptz, added_by text, modified_by text; sin FK a users, D-26)`
   La categoría se obtiene por la subcategoría; la API valida que `categoryCode` coincida.
   `source_id` no es único: el CSV repite Ids (2 y 50).
 - `users(id uuid PK, email UNIQUE, password_hash, role enum('admin','manager'), is_active)`
@@ -161,3 +161,4 @@ Las diferencias respecto al enunciado se explican en la sección "Supuestos y de
 - 2026-12-06 · OpenSpec inicializado para Claude Code con artefactos en español (`openspec/config.yaml` incluye el contexto del proyecto). Las reglas de trabajo con la IA quedan en `ia/README.md`. Rama `bootstrap` completa.
 - 2026-12-06 · HU-01: propuesta en OpenSpec (catálogo y carga inicial) y exploración de sus decisiones. Cambio: el UPC de 11 dígitos se rechaza en lugar de completarse con un cero (D-21); resultado esperado de la carga 107 cargadas, 2 duplicadas y 11 rechazadas (D-19 a D-23).
 - 2026-12-06 · HU-01 (implementación): la API usa NestJS 11 con Jest, no NestJS 12 con Vitest, porque el enunciado pide Jest (D-24). Se agrega un hook `pre-commit` versionado que ejecuta lint, tipos, pruebas y la validación de OpenSpec (D-25).
+- 2026-12-06 · HU-01: los autores de auditoría (`added_by`, `modified_by`) se guardan como texto y no como clave foránea a `users`, porque los autores del CSV no son usuarios de la aplicación (D-26).

@@ -1,5 +1,6 @@
 import type { DataSourceOptions } from 'typeorm';
 import type { DatabaseEnv } from '../config/database-env';
+import { ENTITIES, MIGRATIONS } from './entities';
 
 /**
  * Connection options shared by the Nest application and the TypeORM CLI.
@@ -13,6 +14,8 @@ export function buildDataSourceOptions(db: DatabaseEnv): DataSourceOptions {
     database: db.database,
     username: db.username,
     password: db.password,
+    entities: ENTITIES,
+    migrations: MIGRATIONS,
     synchronize: false,
   };
 }
