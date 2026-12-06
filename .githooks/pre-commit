@@ -1,0 +1,59 @@
+#!/bin/sh
+# Hook pre-commit: ejecuta las validaciones del proyecto antes de cada commit.
+# Se activa con:  git config core.hooksPath .githooks
+# Para saltarlo en un caso excepcional:  git commit --no-verify
+# Más detalle en .githooks/README.md
+
+set -u
+
+RAIZ=$(git rev-parse --show-toplevel) || exit 1
+cd "$RAIZ" || exit 1
+
+ARCHIVOS=$(git diff --cached --name-only --diff-filter=ACMR)
+
+hay_cambios() {
+  printf '%s\n' "$ARCHIVOS" | grep -qE "$1"
+}
+
+fallo() {
+  echo ""
+  echo "✖ pre-commit: $1"
+  echo "  Corrige el problema y vuelve a intentar el commit."
+  echo "  (Solo en un caso excepcional: git commit --no-verify)"
+  exit 1
+}
+
+paso() {
+  echo ""
+  echo "▶ pre-commit: $1"
+}
+
+# 1. API: lint, tipos y pruebas (solo si el commit toca la API)
+if hay_cambios '^api/'; then
+  if [ ! -d api/node_modules ]; then
+    fallo "faltan las dependencias de la API. Ejecuta: (cd api && npm ci)"
+  fi
+
+  paso "lint (ESLint, sin corregir archivos)"
+  (cd api && npm run --silent lint:check) || fallo "el lint encontró problemas. Para corregirlos: (cd api && npm run lint)"
+
+  paso "tipos (tsc --noEmit)"
+  (cd api && npm run --silent typecheck) || fallo "hay errores de tipos de TypeScript."
+
+  paso "pruebas (Jest)"
+  (cd api && npm test --silent) || fallo "fallan las pruebas."
+fi
+
+# 2. OpenSpec: valida los cambios y especificaciones (solo si el commit toca openspec/)
+if hay_cambios '^openspec/'; then
+  if command -v openspec >/dev/null 2>&1; then
+    paso "especificaciones (openspec validate --all --strict)"
+    openspec validate --all --strict || fallo "las especificaciones de OpenSpec no son válidas."
+  else
+    echo ""
+    echo "⚠ pre-commit: 'openspec' no está instalado; se omite la validación de especificaciones."
+  fi
+fi
+
+echo ""
+echo "✔ pre-commit: validaciones correctas."

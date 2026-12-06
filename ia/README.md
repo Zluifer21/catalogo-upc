@@ -31,6 +31,7 @@ Esta documentación solo registra conversaciones y decisiones que ocurrieron de 
 | `planes/` | Plan maestro y diseños generados |
 | `prompts/` | Prompts usados, con resultado y evaluación |
 | `decisiones.md` | Registro de decisiones (D-01…) con motivo y alternativa descartada |
+| `../.githooks/` | Hook `pre-commit` con las validaciones antes de cada commit (ver su README) |
 
 ## Qué propuso la IA y qué se decidió
 
