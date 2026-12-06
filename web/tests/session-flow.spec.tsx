@@ -20,7 +20,10 @@ const ADMIN = { email: 'admin@prueba.local', role: 'admin' };
 const SECRET_TOKEN = 'TOKEN-QUE-NO-DEBE-GUARDARSE';
 
 /** A tiny stand-in for the API, so the real pages and client run unchanged. */
-function fakeApi(initialSession: typeof ADMIN | null = null) {
+function fakeApi(
+  initialSession: typeof ADMIN | null = null,
+  options: { failLogout?: boolean } = {},
+) {
   let session = initialSession;
   // jsdom has no Response, so the fake answers with just what the client reads.
   const json = (status: number, body?: unknown) =>
@@ -56,6 +59,9 @@ function fakeApi(initialSession: typeof ADMIN | null = null) {
       );
     }
     if (url === '/api/auth/logout' && method === 'POST') {
+      if (options.failLogout) {
+        return Promise.resolve(json(500, { message: 'Error interno' }));
+      }
       session = null;
       return Promise.resolve(json(204));
     }
@@ -191,6 +197,29 @@ describe('home page', () => {
     expect(init?.method).toBe('POST');
     expect(init?.headers).toHaveProperty('X-Requested-With', 'fetch');
     expect(screen.queryByText(/admin@prueba.local/)).toBeNull();
+  });
+
+  it('keeps the session and says so when the API could not close it', async () => {
+    fakeApi(ADMIN, { failLogout: true });
+    renderWithSession(<HomePage />);
+
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Cerrar sesión' }),
+    );
+
+    expect((await screen.findByRole('alert')).textContent).toMatch(
+      /No se pudo cerrar la sesión/,
+    );
+    expect(screen.getByText(/admin@prueba.local/)).toBeTruthy();
+    expect(replace).not.toHaveBeenCalled();
+    // The button is usable again to retry.
+    expect(
+      (
+        screen.getByRole('button', {
+          name: 'Cerrar sesión',
+        }) as HTMLButtonElement
+      ).disabled,
+    ).toBe(false);
   });
 
   it('returns to the login when the session expires during use', async () => {

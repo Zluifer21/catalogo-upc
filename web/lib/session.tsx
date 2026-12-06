@@ -25,6 +25,7 @@ interface SessionValue {
   user: SessionUser | null;
   /** Throws ApiError when the credentials are refused. */
   login: (email: string, password: string) => Promise<void>;
+  /** Throws ApiError when the API could not close the session (the cookie is still valid). */
   logout: () => Promise<void>;
 }
 
@@ -78,13 +79,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const logout = useCallback(async () => {
-    try {
-      await apiRequest('/auth/logout', { method: 'POST' });
-    } finally {
-      // Drop the local state even if the request failed: the user asked to leave.
-      setUser(null);
-      setStatus('anonymous');
-    }
+    // Local state is dropped only once the API cleared the cookie; otherwise
+    // the screen would say "signed out" while the session is still valid.
+    await apiRequest('/auth/logout', { method: 'POST' });
+    setUser(null);
+    setStatus('anonymous');
   }, []);
 
   const value = useMemo(

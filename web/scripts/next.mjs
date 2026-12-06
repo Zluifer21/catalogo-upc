@@ -1,19 +1,26 @@
 // Runs the Next.js CLI with the settings from the repository's root .env,
 // so the port and the API address live in one place for the whole project.
 import { spawn } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseEnv } from 'node:util';
 
 const webRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const envFile = resolve(webRoot, '..', '.env');
 
-// Variables already set in the environment win over the .env file.
-// NODE_ENV is the exception: it belongs to the API, and Next.js sets its own
-// per command (a production build refuses NODE_ENV=development).
-const nodeEnv = process.env.NODE_ENV;
-if (existsSync(envFile)) process.loadEnvFile(envFile);
-if (nodeEnv === undefined) delete process.env.NODE_ENV;
+// Only these settings are taken from the root .env. The rest (the JWT secret,
+// the database password, the seed passwords) belong to the API, and the web
+// server must never hold them. Variables already set in the environment win.
+const SHARED_KEYS = ['WEB_PORT', 'API_URL'];
+if (existsSync(envFile)) {
+  const values = parseEnv(readFileSync(envFile, 'utf8'));
+  for (const key of SHARED_KEYS) {
+    if (process.env[key] === undefined && values[key] !== undefined) {
+      process.env[key] = values[key];
+    }
+  }
+}
 
 const [command, ...extraArgs] = process.argv.slice(2);
 if (!command) {
