@@ -50,6 +50,10 @@ describe('parseListParams', () => {
     });
   });
 
+  it('cuts a search longer than the API accepts', () => {
+    expect(parseListParams(`q=${'a'.repeat(150)}`).q).toHaveLength(100);
+  });
+
   it.each(['page=0', 'page=-2', 'page=abc', 'page=1.5', 'page=99999999999'])(
     'falls back to page 1 for %s',
     (search) => {

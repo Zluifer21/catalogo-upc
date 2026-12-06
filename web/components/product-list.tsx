@@ -11,6 +11,7 @@ import {
   listCategories,
   listProducts,
   listSubCategories,
+  MAX_SEARCH_LENGTH,
   parseListParams,
   toUrlSearch,
   type Category,
@@ -59,7 +60,11 @@ export function ProductList() {
   // Identifies the request the screen is waiting for.
   const requestKey = `${reloads}|${JSON.stringify(params)}`;
   const [categories, setCategories] = useState<Category[]>([]);
-  const [subCategories, setSubCategories] = useState<SubCategory[]>([]);
+  // Tagged with its category so options of a previous one are never shown.
+  const [subCategories, setSubCategories] = useState<{
+    categoryCode: string;
+    items: SubCategory[];
+  }>({ categoryCode: '', items: [] });
   // Notice left by the form or the detail («?notice=created»), read once; the
   // address-bar sync below drops it from the URL.
   const [notice, setNotice] = useState<string | null>(() => {
@@ -88,8 +93,12 @@ export function ProductList() {
     if (!params.categoryCode) return;
     const controller = new AbortController();
     listSubCategories(params.categoryCode, controller.signal)
-      .then(setSubCategories)
-      .catch(() => setSubCategories([]));
+      .then((items) =>
+        setSubCategories({ categoryCode: params.categoryCode, items }),
+      )
+      .catch(() =>
+        setSubCategories({ categoryCode: params.categoryCode, items: [] }),
+      );
     return () => controller.abort();
   }, [params.categoryCode]);
 
@@ -184,7 +193,10 @@ export function ProductList() {
   const current = answer?.key === requestKey ? answer : null;
   const loading = current === null;
   const data = current?.kind === 'ready' ? current.data : null;
-  const visibleSubCategories = params.categoryCode ? subCategories : [];
+  const visibleSubCategories =
+    subCategories.categoryCode === params.categoryCode
+      ? subCategories.items
+      : [];
   const lastPage = data
     ? Math.max(1, Math.ceil(data.total / data.pageSize))
     : params.page;
@@ -213,7 +225,7 @@ export function ProductList() {
             id="busqueda"
             type="search"
             value={searchText}
-            maxLength={100}
+            maxLength={MAX_SEARCH_LENGTH}
             placeholder="Descripción o código UPC"
             onChange={(event) => setSearchText(event.target.value)}
           />

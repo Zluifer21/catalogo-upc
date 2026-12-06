@@ -48,6 +48,8 @@ export interface ListParams {
 export const DEFAULT_PAGE_SIZE = 20;
 export const MAX_PAGE_SIZE = 100;
 const MAX_PAGE = 1_000_000;
+/** The API refuses a longer search with 400, so a shared link must not carry one. */
+export const MAX_SEARCH_LENGTH = 100;
 
 export const DEFAULT_LIST_PARAMS: ListParams = {
   page: 1,
@@ -74,7 +76,7 @@ export function parseListParams(search: URLSearchParams | string): ListParams {
       DEFAULT_PAGE_SIZE,
       MAX_PAGE_SIZE,
     ),
-    q: (params.get('q') ?? '').trim(),
+    q: (params.get('q') ?? '').trim().slice(0, MAX_SEARCH_LENGTH),
     categoryCode: (params.get('categoryCode') ?? '').trim().toUpperCase(),
     subCategoryCode: (params.get('subCategoryCode') ?? '').trim().toUpperCase(),
   };

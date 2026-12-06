@@ -283,3 +283,24 @@ describe('actions by role', () => {
     expect(screen.getByText(/manager@prueba.local · Gerente/)).toBeTruthy();
   });
 });
+
+describe('subcategories while a category loads', () => {
+  it('never offers the options of the previous category', async () => {
+    const api = renderList();
+    await screen.findByText(/Página 1 de 3/);
+    fireEvent.change(screen.getByLabelText('Categoría'), {
+      target: { value: 'LAC' },
+    });
+    await screen.findByRole('option', { name: 'LAC-YOG' });
+
+    api.state.hold = (url) => url.includes('/categories/BEB/subcategories');
+    fireEvent.change(screen.getByLabelText('Categoría'), {
+      target: { value: 'BEB' },
+    });
+    await waitFor(() => expect(api.state.held).toHaveLength(1));
+
+    expect(screen.queryByRole('option', { name: 'LAC-YOG' })).toBeNull();
+    await act(async () => api.state.held[0].release());
+    expect(await screen.findByRole('option', { name: 'BEB-AGU' })).toBeTruthy();
+  });
+});

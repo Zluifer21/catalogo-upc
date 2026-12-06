@@ -55,7 +55,11 @@ export function ProductForm({ productId }: ProductFormProps) {
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [categories, setCategories] = useState<Category[]>([]);
-  const [subCategories, setSubCategories] = useState<SubCategory[]>([]);
+  // Tagged with its category so options of a previous one are never shown.
+  const [subCategories, setSubCategories] = useState<{
+    categoryCode: string;
+    items: SubCategory[];
+  }>({ categoryCode: '', items: [] });
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   // Which UPC was checked against the catalog, and what was found.
   const [duplicate, setDuplicate] = useState<{ upc: string; found: boolean }>();
@@ -105,8 +109,12 @@ export function ProductForm({ productId }: ProductFormProps) {
     if (!values.categoryCode) return;
     const controller = new AbortController();
     listSubCategories(values.categoryCode, controller.signal)
-      .then(setSubCategories)
-      .catch(() => setSubCategories([]));
+      .then((items) =>
+        setSubCategories({ categoryCode: values.categoryCode, items }),
+      )
+      .catch(() =>
+        setSubCategories({ categoryCode: values.categoryCode, items: [] }),
+      );
     return () => controller.abort();
   }, [values.categoryCode]);
 
@@ -129,7 +137,10 @@ export function ProductForm({ productId }: ProductFormProps) {
 
   const duplicateWarning =
     duplicate?.upc === upc && duplicate.found && UPC_PATTERN.test(upc);
-  const visibleSubCategories = values.categoryCode ? subCategories : [];
+  const visibleSubCategories =
+    subCategories.categoryCode === values.categoryCode
+      ? subCategories.items
+      : [];
 
   function change<K extends keyof ProductInput>(field: K, value: string) {
     setValues((current) => ({ ...current, [field]: value }));
