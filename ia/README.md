@@ -31,7 +31,7 @@ Esta documentación solo registra conversaciones y decisiones que ocurrieron de 
 | Ruta | Contenido |
 |---|---|
 | `planes/` | Plan maestro y diseños generados |
-| `prompts/` | Prompts usados, con resultado y evaluación |
+| `prompts/` | Prompts usados, con resultado y evaluación (incluye las exploraciones de cada historia) |
 | `decisiones.md` | Registro de decisiones (D-01…) con motivo y alternativa descartada |
 | `../.githooks/` | Hook `pre-commit` con las validaciones antes de cada commit (ver su README) |
 | `verificaciones/` | Recorrido de los escenarios de cada historia contra el comportamiento real |
