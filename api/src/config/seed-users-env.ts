@@ -31,7 +31,8 @@ export function readSeedUsers(
   const users: SeedUser[] = [];
 
   for (const { role, emailKey, passwordKey } of SEED_USER_KEYS) {
-    const email = get(emailKey)?.trim();
+    // Login looks emails up trimmed and in lower case, so they are stored that way.
+    const email = get(emailKey)?.trim().toLowerCase();
     const password = get(passwordKey);
     if (!email) missing.push(emailKey);
     if (!password) missing.push(passwordKey);

@@ -1,12 +1,12 @@
 # Catálogo de productos UPC
 
-Aplicación full-stack para administrar un catálogo de productos identificados por código UPC: API en NestJS, interfaz en Next.js y base de datos PostgreSQL. Este documento cubre lo disponible hasta ahora (la base de datos, el modelo y la carga inicial) y se amplía con cada historia de usuario.
+Aplicación full-stack para administrar un catálogo de productos identificados por código UPC: API en NestJS, interfaz en Next.js y base de datos PostgreSQL. Este documento cubre lo disponible hasta ahora (la base de datos, el modelo, la carga inicial y la autenticación) y se amplía con cada historia de usuario.
 
 ## Requisitos
 
 - Node.js 20.19 o superior (se recomienda la versión 22 LTS) y npm.
 - Docker con Docker Compose.
-- Puertos libres: 5432 (PostgreSQL) y, si se usa, 8080 (Adminer).
+- Puertos libres: 5432 (PostgreSQL), 3000 (API), 3001 (aplicación web) y, si se usa, 8080 (Adminer).
 
 ## Puesta en marcha
 
@@ -26,6 +26,8 @@ npm run migration:run
 # 4. Cargar el catálogo inicial desde data/productos.csv
 npm run seed
 ```
+
+Después, para usar la aplicación, se levantan la API y la web en dos terminales (ver [Autenticación](#autenticación)).
 
 No hace falta crear ni editar ningún archivo de configuración: el archivo `.env` está incluido en el repositorio con valores solo de desarrollo (D-18). Si algún puerto está ocupado, se cambia en ese archivo (`POSTGRES_PORT`, `ADMINER_PORT`).
 
@@ -85,6 +87,81 @@ La carga crea dos usuarios con las credenciales de ejemplo definidas en `.env` (
 | `admin@prueba.local` | `Admin123!` | `admin` |
 | `manager@prueba.local` | `Manager123!` | `manager` |
 
+## Autenticación
+
+La API protege todas sus rutas: solo `POST /auth/login` y `POST /auth/logout` son públicas. Una ruta nueva exige sesión sin configurar nada adicional.
+
+### Levantar la aplicación
+
+```bash
+# Terminal 1: API en http://localhost:3000
+cd api && npm run start:dev
+
+# Terminal 2: aplicación web en http://localhost:3001 (la primera vez: npm ci)
+cd web && npm ci && npm run dev
+```
+
+Se abre `http://localhost:3001`, se inicia sesión con una de las credenciales de la tabla de usuarios iniciales y el botón «Cerrar sesión» termina la sesión. El navegador solo habla con la web: Next.js reenvía `/api/*` a la API (`API_URL`), de modo que la cookie de sesión es del mismo origen.
+
+### Uso desde la línea de comandos
+
+Las peticiones que modifican datos (`POST`, `PUT`, `PATCH` y `DELETE`) deben llevar la cabecera `X-Requested-With`, como defensa contra CSRF.
+
+```bash
+# Iniciar sesión guardando la cookie
+curl -i -c cookies.txt -H 'X-Requested-With: curl' -H 'Content-Type: application/json' \
+  -d '{"username":"admin@prueba.local","password":"Admin123!"}' \
+  http://localhost:3000/auth/login
+
+# Consultar la sesión con la cookie
+curl -b cookies.txt http://localhost:3000/auth/me
+
+# O con el accessToken de la respuesta del login, en la cabecera Authorization
+curl -H "Authorization: Bearer <accessToken>" http://localhost:3000/auth/me
+
+# Cerrar la sesión
+curl -b cookies.txt -X POST -H 'X-Requested-With: curl' http://localhost:3000/auth/logout
+```
+
+### Cómo funciona
+
+| Tema | Comportamiento |
+|---|---|
+| Login | `POST /auth/login` con `{ username, password }` (el usuario es el correo). Responde con la cookie de sesión y `{ accessToken, user }` |
+| Token | JWT firmado con HS256 con el secreto del servidor (`JWT_SECRET`, mínimo 32 caracteres); incluye `sub`, `role`, `iat`, `exp` y `jti` |
+| Duración | `JWT_EXPIRES_IN` (8 horas por defecto); la cookie dura lo mismo |
+| Cookie | `HttpOnly`, `SameSite=Strict`, `Path=/`, sin `Domain`; `Secure` con `COOKIE_SECURE=true` |
+| Presentar el token | Cookie o `Authorization: Bearer`; nunca en el cuerpo de la petición |
+| Rol y usuario | Se consultan en la base de datos en cada petición: desactivar a un usuario o cambiarle el rol aplica de inmediato |
+| Sesión actual | `GET /auth/me` devuelve `{ email, role }` |
+| Cierre | `POST /auth/logout` borra la cookie (responde 204, también sin sesión) |
+| Intentos de login | Límite por dirección (`LOGIN_RATE_LIMIT` por cada `LOGIN_RATE_WINDOW_SECONDS` segundos); al superarlo responde 429 |
+| Cabeceras y CORS | `helmet` en la API, y CORS con credenciales solo para `CORS_ORIGIN` |
+| Front | La sesión vive solo en memoria y se recupera con `/auth/me` al recargar; no se guarda nada en `localStorage` ni `sessionStorage` |
+
+### Diferencias con el enunciado
+
+Se aplicaron estas decisiones de seguridad en lugar de lo que describe el enunciado; cada una está razonada en `ia/decisiones.md`.
+
+| El enunciado pide | Qué se hizo | Por qué |
+|---|---|---|
+| Login con `GET /auth/login?username=&password=` | `POST /auth/login` con el cuerpo (D-03) | La URL queda en registros, historial y proxies |
+| Que el Front envíe el secreto (`X-Jwt-Secret`) y la API lo use | La API usa su propio secreto y la cabecera se ignora (D-01) | Si el cliente elige el secreto, cualquiera puede emitir un token de administrador |
+| Token que no expira | Expira (8 horas, configurable) (D-06) | Limita el daño de un token robado |
+| Mensaje que indica si falla el usuario o la contraseña | Un único mensaje «Credenciales inválidas» (D-06) | Evita saber qué correos existen |
+| Token en `localStorage` | Cookie `HttpOnly` (D-02) | Un XSS no puede leerla |
+| Token en el cuerpo al crear, editar y eliminar | Cookie o `Authorization: Bearer` (D-05) | Separa credenciales y datos |
+| Aceptar peticiones de cualquier origen | CORS solo para `CORS_ORIGIN` y mismo origen con el proxy | Las cookies exigen un origen explícito |
+
+### Límites conocidos
+
+- Un token emitido antes de cerrar sesión sigue siendo válido hasta que expire si alguien lo conservó (por ejemplo, copiado para `Authorization: Bearer`). El cierre borra la cookie, no revoca el token. Como el usuario se revalida en cada petición, desactivar al usuario sí lo bloquea de inmediato (D-33).
+- Los criterios de HU-03 sobre productos y categorías (401 sin token) y sobre el rol `manager` (403) se prueban aquí con rutas de prueba. Se cierran sobre los endpoints reales en HU-02 y HU-04.
+- La política de contenido de la web admite `'unsafe-inline'` en scripts, porque Next.js emite scripts en línea sin nonces.
+- El límite de intentos de login es por dirección, sin límite adicional por cuenta, y la API solo confía en `X-Forwarded-For` cuando la petición llega desde la propia máquina. Está pensado para la web y la API en un mismo equipo; con contenedores o equipos separados habría que configurar el proxy de confianza y añadir un límite por cuenta.
+- `CORS_ORIGIN` debe coincidir con la dirección que se abre en el navegador (`localhost` y `127.0.0.1` cuentan como orígenes distintos). La API lo normaliza al arrancar y no arranca si no es una dirección `http` o `https`; `COOKIE_SECURE` solo admite `true` o `false`.
+- Los valores de `.env` (incluido `JWT_SECRET`) son públicos y solo sirven para desarrollo. El servidor web solo recibe `WEB_PORT` y `API_URL`; nunca el secreto ni las contraseñas.
+
 ## Pruebas y calidad
 
 Desde `api/`:
@@ -97,13 +174,16 @@ Desde `api/`:
 | `npm run typecheck` | Comprueba los tipos de TypeScript |
 | `npm run build` | Compila la API |
 
+Desde `web/` están `npm run lint:check`, `npm run typecheck`, `npm test` (pruebas del cliente HTTP y del flujo de sesión) y `npm run build`.
+
 Para ejecutar lint, tipos, pruebas y la validación de las especificaciones antes de cada commit, se activa el hook versionado una sola vez: `git config core.hooksPath .githooks` (ver `.githooks/README.md`).
 
 ## Estructura
 
 | Ruta | Contenido |
 |---|---|
-| `api/` | API en NestJS: entidades, migraciones y la carga inicial |
+| `api/` | API en NestJS: autenticación, entidades, migraciones y la carga inicial |
+| `web/` | Aplicación en Next.js: inicio y cierre de sesión |
 | `data/` | CSV con el catálogo inicial |
 | `docs/` | Lineamientos de código (Clean Code y SOLID) |
 | `ia/` | Uso de la IA: decisiones, planes y prompts |

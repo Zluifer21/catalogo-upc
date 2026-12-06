@@ -19,6 +19,15 @@ describe('readSeedUsers', () => {
     ]);
   });
 
+  it('stores emails trimmed and in lower case, as login looks them up', () => {
+    const mixed: Record<string, string> = {
+      ...ENV,
+      SEED_ADMIN_EMAIL: '  Admin@Prueba.LOCAL ',
+    };
+    const [admin] = readSeedUsers((key) => mixed[key]);
+    expect(admin.email).toBe('admin@prueba.local');
+  });
+
   it('lists every missing variable', () => {
     const partial = { SEED_ADMIN_EMAIL: ENV.SEED_ADMIN_EMAIL };
     expect(() =>

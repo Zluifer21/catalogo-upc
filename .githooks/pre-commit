@@ -44,7 +44,23 @@ if hay_cambios '^api/'; then
   (cd api && npm test --silent) || fallo "fallan las pruebas."
 fi
 
-# 2. OpenSpec: valida los cambios y especificaciones (solo si el commit toca openspec/)
+# 2. Web: lint, tipos y pruebas (solo si el commit toca la aplicación web)
+if hay_cambios '^web/'; then
+  if [ ! -d web/node_modules ]; then
+    fallo "faltan las dependencias de la web. Ejecuta: (cd web && npm ci)"
+  fi
+
+  paso "web: lint (ESLint, sin corregir archivos)"
+  (cd web && npm run --silent lint:check) || fallo "el lint de la web encontró problemas. Para corregirlos: (cd web && npm run lint)"
+
+  paso "web: tipos (tsc --noEmit)"
+  (cd web && npm run --silent typecheck) || fallo "hay errores de tipos de TypeScript en la web."
+
+  paso "web: pruebas (Jest)"
+  (cd web && npm test --silent) || fallo "fallan las pruebas de la web."
+fi
+
+# 3. OpenSpec: valida los cambios y especificaciones (solo si el commit toca openspec/)
 if hay_cambios '^openspec/'; then
   if command -v openspec >/dev/null 2>&1; then
     paso "especificaciones (openspec validate --all --strict)"

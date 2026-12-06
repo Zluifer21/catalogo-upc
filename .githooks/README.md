@@ -10,7 +10,7 @@ Una sola vez después de clonar el repositorio:
 git config core.hooksPath .githooks
 ```
 
-Requisitos: haber instalado las dependencias de la API (`cd api && npm ci`). Para validar las especificaciones se usa la CLI `openspec`; si no está instalada, esa validación se omite con un aviso.
+Requisitos: haber instalado las dependencias de la API y de la web (`cd api && npm ci` y `cd web && npm ci`). Para validar las especificaciones se usa la CLI `openspec`; si no está instalada, esa validación se omite con un aviso.
 
 ## Qué ejecuta `pre-commit`
 
@@ -21,11 +21,12 @@ Antes de cada commit se ejecutan, en este orden y solo si el commit toca esos ar
 | Lint | `npm run lint:check` (ESLint y Prettier, sin modificar archivos) | `api/` |
 | Tipos | `npm run typecheck` (`tsc --noEmit`) | `api/` |
 | Pruebas | `npm test` (Jest) | `api/` |
+| Lint, tipos y pruebas de la web | `npm run lint:check`, `npm run typecheck` y `npm test`, desde `web/` | `web/` |
 | Especificaciones | `openspec validate --all --strict` | `openspec/` |
 
-Si una validación falla, el commit se cancela y se muestra qué falló. Los mismos comandos se pueden ejecutar a mano desde `api/`.
+Si una validación falla, el commit se cancela y se muestra qué falló. Los mismos comandos se pueden ejecutar a mano desde `api/` y `web/`.
 
-El lint del hook no corrige archivos para no cambiar nada durante el commit. Para corregir los problemas automáticamente: `cd api && npm run lint`, revisar los cambios y volver a agregarlos con `git add`.
+El lint del hook no corrige archivos para no cambiar nada durante el commit. Para corregir los problemas automáticamente: `npm run lint` en `api/` o `web/`, revisar los cambios y volver a agregarlos con `git add`.
 
 ## Límites
 

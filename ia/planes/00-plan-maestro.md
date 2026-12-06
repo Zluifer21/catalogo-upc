@@ -133,12 +133,14 @@ Códigos: 400 validación, 401 sin sesión, 403 rol insuficiente, 404 no existe,
 | Orden | Rama | Contenido | Estado |
 |---|---|---|---|
 | 0 | `bootstrap` | compose (127.0.0.1), `.env`, `ia/`, `openspec init` | [x] |
-| 1 | `change/HU-01-catalogo-y-carga` | modelo y migraciones, carga CLI idempotente con cuarentena, resumen, usuarios sembrados | [ ] |
-| 2 | `change/HU-03-autenticacion` | hash de contraseñas, login, cookie HttpOnly, guards, `/auth/me`, logout | [ ] |
+| 1 | `change/HU-01-catalogo-y-carga` | modelo y migraciones, carga CLI idempotente con cuarentena, resumen, usuarios sembrados | [x] |
+| 2 | `change/HU-03-autenticacion` | login, cookie HttpOnly, guard global, `/auth/me`, logout, límite de intentos, `helmet`, defensa CSRF; esqueleto de Next.js con login y logout | [ ] |
 | 3 | `change/HU-02-crud-productos` | API de productos, categorías y subcategorías, validaciones 400/404/409; Front: listado, detalle, formulario y borrado | [ ] |
 | 4 | `change/HU-04-rol-manager` | `RolesGuard` en la API y UI de solo lectura | [ ] |
 | 5 | `change/HU-E1`, `HU-E2`, `HU-E3` | Jest, `/health`, selects dependientes (si alcanza el tiempo) | [ ] |
 | 6 | `docs-final` | README, supuestos y decisiones, tabla de trazabilidad, tag `v1.0-entrega` | [ ] |
+
+Los cambios de OpenSpec terminados no se archivan: se dejan en `openspec/changes/` como evidencia del trabajo (D-30).
 
 Trazabilidad final: HU → spec → rama → tests, publicada en el README.
 
@@ -168,3 +170,7 @@ Las diferencias respecto al enunciado se explican en la sección "Supuestos y de
 - 2026-12-06 · HU-01 (documentación): README de la raíz con la puesta en marcha, las migraciones, la carga y las credenciales de ejemplo, verificado paso a paso sobre un clon limpio del repositorio y una base vacía. El README genérico de la API se reemplaza por un enlace.
 - 2026-12-06 · HU-01 (revisión): `/code-review high` sobre la rama encontró 7 hallazgos (4 importantes y 3 menores) y se resolvieron todos, cada uno con su prueba. El código de categoría ya no puede contener guion (D-19); un carácter nulo manda la fila a cuarentena; una comilla suelta en un campo se conserva como texto; los números de línea se calculan sobre el texto; y la configuración de usuarios se valida antes de abrir la transacción.
 - 2026-12-06 · HU-01 (cierre): puertas de calidad en verde (especificaciones, build, lint, tipos, 103 pruebas unitarias y 13 de integración) y recorrido de los 42 escenarios, publicado en `ia/verificaciones/HU-01.md`.
+- 2026-12-06 · HU-01 unida a `main` con `merge --no-ff`. Su cambio de OpenSpec no se archiva (D-30). Exploración de HU-03: alcance con el esqueleto de Next.js, login con cookie y `{ accessToken, user }`, logout sin estado y endurecimiento incluido (D-31 a D-36).
+- 2026-12-06 · HU-03 (implementación): servicios de tokens y credenciales (JWT HS256 con el algoritmo fijado; el mismo error para usuario inexistente, contraseña incorrecta y usuario desactivado), guard global con `@Public()` que revalida al usuario en la base, defensa CSRF, `helmet`, CORS restringido y límite de intentos. 38 pruebas de integración con mutaciones. CORS ante origen ajeno corregido (D-37).
+- 2026-12-06 · HU-03 (web): aplicación Next.js con proxy de mismo origen, cliente HTTP único, sesión solo en memoria, login y logout, cabeceras de seguridad y hook ampliado a `web/`. 36 pruebas con mutaciones (D-38 a D-40). README con el uso de la autenticación y las diferencias con el enunciado.
+- 2026-12-06 · HU-03 (revisión): `/code-review high` sobre la rama encontró 10 hallazgos (1 importante y 9 menores). Se resolvieron 8, cada uno con su prueba: correo del `seed` en minúsculas, hash ficticio calculado al cargar, `COOKIE_SECURE` y `CORS_ORIGIN` validados al arrancar, logout fallido sin aparentar cierre, servidor web sin el secreto y `seed` sin `JWT_SECRET`. Se descartaron 2 y se documentaron (D-41).
