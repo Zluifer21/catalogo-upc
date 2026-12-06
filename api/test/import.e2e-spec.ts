@@ -161,11 +161,15 @@ describe('ImportService against a real database', () => {
   });
 
   it('leaves nothing behind when a step fails midway', async () => {
-    const withoutPasswords = { ...SEED_ENV, SEED_ADMIN_PASSWORD: '' };
+    const failingSeedUsers = {
+      readConfiguredUsers: () => [],
+      seed: () => Promise.reject(new Error('fallo simulado')),
+    } as unknown as SeedUsersService;
+    const service = new ImportService(dataSource, failingSeedUsers);
 
-    await expect(
-      serviceWith(dataSource, withoutPasswords).importFile(CSV_PATH),
-    ).rejects.toThrow('SEED_ADMIN_PASSWORD');
+    await expect(service.importFile(CSV_PATH)).rejects.toThrow(
+      'fallo simulado',
+    );
 
     for (const table of [
       'categories',
@@ -177,6 +181,52 @@ describe('ImportService against a real database', () => {
     ]) {
       expect(await count(dataSource, table)).toBe(0);
     }
+  });
+
+  it('fails before touching the database when the users config is incomplete', async () => {
+    const withoutPasswords = { ...SEED_ENV, SEED_ADMIN_PASSWORD: '' };
+
+    await expect(
+      serviceWith(dataSource, withoutPasswords).importFile(CSV_PATH),
+    ).rejects.toThrow('SEED_ADMIN_PASSWORD');
+
+    expect(await count(dataSource, 'import_runs')).toBe(0);
+  });
+
+  it('quarantines a row with a NUL character instead of aborting the load', async () => {
+    const summary = await serviceWith(dataSource, SEED_ENV).importRows([
+      {
+        lineNumber: 2,
+        fields: [
+          '1',
+          'Leche\u0000',
+          '111111111111',
+          'LAC',
+          'LAC-LEC',
+          '2026-01-19T13:52:50Z',
+          '2026-01-31T14:36:50Z',
+          'a',
+          'b',
+        ],
+      },
+      {
+        lineNumber: 3,
+        fields: [
+          '2',
+          'Yogur',
+          '222222222222',
+          'LAC',
+          'LAC-YOG',
+          '2026-01-19T13:52:50Z',
+          '2026-01-31T14:36:50Z',
+          'a',
+          'b',
+        ],
+      },
+    ]);
+
+    expect(summary).toMatchObject({ loaded: 1, rejected: 1 });
+    expect(await count(dataSource, 'import_rows')).toBe(2);
   });
 
   it('does not touch the database when the CSV does not exist', async () => {

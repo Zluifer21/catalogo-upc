@@ -28,6 +28,7 @@ export class ImportService {
    */
   async importRows(rows: readonly RawRow[]): Promise<ImportSummary> {
     const evaluated = evaluateRows(rows);
+    const users = this.seedUsers.readConfiguredUsers();
 
     return this.dataSource.transaction(async (manager) => {
       const insertedRun = await manager.insert(ImportRun, {
@@ -36,7 +37,7 @@ export class ImportService {
       const runId = (insertedRun.identifiers[0] as { id: number }).id;
 
       const catalog = await loadCatalog(manager, evaluated);
-      const usersCreated = await this.seedUsers.seed(manager);
+      const usersCreated = await this.seedUsers.seed(manager, users);
       await saveImportRows(manager, runId, catalog.rows);
 
       const summary = buildSummary(runId, catalog.rows, {

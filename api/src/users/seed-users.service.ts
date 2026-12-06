@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { hash } from 'bcryptjs';
 import { EntityManager, In } from 'typeorm';
-import { readSeedUsers } from '../config/seed-users-env';
+import { readSeedUsers, type SeedUser } from '../config/seed-users-env';
 import { User } from './user.entity';
 
 /** bcrypt work factor: strong enough and still quick for a local seed. */
@@ -13,10 +13,16 @@ const BCRYPT_COST = 10;
 export class SeedUsersService {
   constructor(private readonly config: ConfigService) {}
 
-  /** Returns how many users were created. Passwords are stored only as hashes. */
-  async seed(manager: EntityManager): Promise<number> {
-    const users = readSeedUsers((key) => this.config.get<string>(key));
+  /** Fails fast, before any database work, when the configuration is incomplete. */
+  readConfiguredUsers(): SeedUser[] {
+    return readSeedUsers((key) => this.config.get<string>(key));
+  }
 
+  /** Returns how many users were created. Passwords are stored only as hashes. */
+  async seed(
+    manager: EntityManager,
+    users: readonly SeedUser[],
+  ): Promise<number> {
     const existing = await manager.find(User, {
       select: { email: true },
       where: { email: In(users.map((user) => user.email)) },

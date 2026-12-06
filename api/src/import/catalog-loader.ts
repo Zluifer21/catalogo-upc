@@ -37,8 +37,8 @@ function isLoadable(row: EvaluatedRow): row is LoadableRow {
 async function insertIgnoringConflicts(
   manager: EntityManager,
   entity: new () => ObjectLiteral,
-  values: ObjectLiteral[],
-  returning: string[],
+  values: readonly ObjectLiteral[],
+  returning: readonly string[],
 ): Promise<Record<string, unknown>[]> {
   const created: Record<string, unknown>[] = [];
   for (const batch of chunk(values, BATCH_SIZE)) {
@@ -48,7 +48,7 @@ async function insertIgnoringConflicts(
       .into(entity)
       .values(batch)
       .orIgnore()
-      .returning(returning)
+      .returning([...returning])
       .execute();
     created.push(...(result.raw as Record<string, unknown>[]));
   }
@@ -57,7 +57,7 @@ async function insertIgnoringConflicts(
 
 async function findExistingProductIds(
   manager: EntityManager,
-  upcCodes: string[],
+  upcCodes: readonly string[],
 ): Promise<Map<string, number>> {
   const ids = new Map<string, number>();
   for (const batch of chunk(upcCodes, BATCH_SIZE)) {

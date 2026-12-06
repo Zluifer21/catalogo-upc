@@ -2,11 +2,13 @@ import { COLUMN, COLUMN_COUNT, type ValidProduct } from './types';
 
 /** Messages shown to the user in the import summary and stored per row. */
 export const REASONS = {
+  NUL_CHARACTER: 'contiene un carácter nulo',
   WRONG_COLUMN_COUNT: 'número de columnas incorrecto',
   INVALID_ID: 'Id inválido',
   EMPTY_DESCRIPTION: 'descripción vacía',
   INVALID_UPC: 'UPC inválido',
   EMPTY_CATEGORY: 'categoría vacía',
+  CATEGORY_WITH_HYPHEN: 'el código de categoría no puede contener guion',
   EMPTY_SUBCATEGORY: 'subcategoría vacía',
   SUBCATEGORY_NOT_IN_CATEGORY: 'la subcategoría no pertenece a la categoría',
   EMPTY_ADDED_BY: 'autor del alta vacío',
@@ -62,6 +64,11 @@ function parseIsoUtc(value: string): Date | null {
  * wrong: then the fields cannot be trusted and the row is not interpreted.
  */
 export function validateRow(fields: readonly string[]): ValidationResult {
+  // PostgreSQL cannot store a NUL character, so it would abort the whole load.
+  if (fields.some((field) => field.includes('\u0000'))) {
+    return { valid: false, reasons: [REASONS.NUL_CHARACTER] };
+  }
+
   if (fields.length !== COLUMN_COUNT) {
     return { valid: false, reasons: [REASONS.WRONG_COLUMN_COUNT] };
   }
@@ -95,6 +102,10 @@ export function validateRow(fields: readonly string[]): ValidationResult {
   else if (subcategory.length > MAX_LENGTH.subcategory) {
     reasons.push(REASONS.SUBCATEGORY_TOO_LONG);
   }
+
+  // A category code never contains a hyphen, so the part of a subcategory code
+  // before its first hyphen identifies its category without ambiguity.
+  if (category.includes('-')) reasons.push(REASONS.CATEGORY_WITH_HYPHEN);
 
   // A subcategory belongs to the category whose code is the prefix of its own.
   if (

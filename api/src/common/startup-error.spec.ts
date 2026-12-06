@@ -15,6 +15,16 @@ describe('describeStartupError', () => {
     );
   });
 
+  it('points to the migrations when a table does not exist', () => {
+    const error = Object.assign(
+      new Error('relation "import_runs" does not exist'),
+      {
+        code: '42P01',
+      },
+    );
+    expect(describeStartupError(error)).toContain('npm run migration:run');
+  });
+
   it('keeps the original message for other errors', () => {
     expect(describeStartupError(new Error('Faltan variables'))).toBe(
       'Faltan variables',

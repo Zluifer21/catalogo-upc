@@ -88,7 +88,32 @@ describe('validateRow', () => {
     );
   });
 
+  describe('NUL character', () => {
+    it('rejects a row with a NUL character in any field', () => {
+      expect(reasonsOf(row({ 1: 'a\u0000b' }))).toEqual([
+        REASONS.NUL_CHARACTER,
+      ]);
+    });
+
+    it('rejects it even when the column count is also wrong', () => {
+      expect(reasonsOf([...row({ 7: 'x\u0000' }), 'extra'])).toEqual([
+        REASONS.NUL_CHARACTER,
+      ]);
+    });
+  });
+
   describe('subcategory membership', () => {
+    it('rejects a category code that contains a hyphen', () => {
+      expect(reasonsOf(row({ 3: 'A-B', 4: 'A-B-1' }))).toEqual([
+        REASONS.CATEGORY_WITH_HYPHEN,
+      ]);
+    });
+
+    it('keeps a subcategory with several hyphens under its single category', () => {
+      const result = validateRow(row({ 3: 'A', 4: 'A-B-1' }));
+      expect(result.valid).toBe(true);
+    });
+
     it('rejects a subcategory from another category (BEB with LAC-LEC)', () => {
       expect(reasonsOf(row({ 3: 'BEB', 4: 'LAC-LEC' }))).toEqual([
         REASONS.SUBCATEGORY_NOT_IN_CATEGORY,

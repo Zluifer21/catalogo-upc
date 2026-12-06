@@ -95,6 +95,18 @@ describe('evaluateRows over data/productos.csv', () => {
     expect(row?.reasons).toContain(reason);
   });
 
+  it('stores a NUL character as its visible escape in the original fields', () => {
+    const [evaluated] = evaluateRows([
+      {
+        lineNumber: 2,
+        fields: ['1', 'a\u0000b', '1', 'X', 'X-Y', '', '', '', ''],
+      },
+    ]);
+    expect(evaluated.status).toBe('rejected');
+    expect(evaluated.raw[1]).toBe('a\\u0000b');
+    expect(evaluated.raw.join('')).not.toContain('\u0000');
+  });
+
   it('keeps the original fields of every row', () => {
     expect(byLine.get(54)?.raw[2]).not.toBe(byLine.get(54)?.product?.upcCode);
     expect(byLine.get(116)?.raw.length).toBeGreaterThan(9);

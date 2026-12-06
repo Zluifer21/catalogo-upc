@@ -55,6 +55,34 @@ describe('parseCsv', () => {
     expect(rows.map((row) => row.lineNumber)).toEqual([2, 4]);
   });
 
+  it('counts CRLF as one line break, also inside a quoted field', () => {
+    const multiline = `4,"Linea uno\r\nlinea dos",111111111111,LAC,LAC-LEC,2026-01-19T13:52:50Z,2026-01-31T14:36:50Z,a,b`;
+    const rows = parseCsv(
+      `${HEADER}\r\n${multiline}\r\n${GOOD}\r\n${GOOD}\r\n`,
+    );
+    expect(rows.map((row) => row.lineNumber)).toEqual([2, 4, 5]);
+  });
+
+  it('keeps the real line numbers when the line endings are mixed', () => {
+    const rows = parseCsv(`${HEADER}\n${GOOD}\n${GOOD}\r\n${GOOD}\n`);
+    expect(rows.map((row) => row.lineNumber)).toEqual([2, 3, 4]);
+  });
+
+  it('keeps a quote inside an unquoted field as text', () => {
+    const inch = `5,Tubo 2" PVC,222222222222,LAC,LAC-LEC,2026-01-19T13:52:50Z,2026-01-31T14:36:50Z,a,b`;
+    const rows = parseCsv(`${HEADER}\n${GOOD}\n${inch}\n${GOOD}\n`);
+
+    expect(rows).toHaveLength(3);
+    expect(rows[1].fields[1]).toBe('Tubo 2" PVC');
+    expect(rows.map((row) => row.lineNumber)).toEqual([2, 3, 4]);
+  });
+
+  it('fails the file, with a clear message, when a quote is never closed', () => {
+    expect(() => parseCsv(`${HEADER}\n5,"sin cerrar,x\n${GOOD}\n`)).toThrow(
+      'El archivo CSV no se pudo interpretar',
+    );
+  });
+
   it('rejects a file whose header is not the expected one', () => {
     expect(() => parseCsv(`Id,Nombre\n1,x\n`)).toThrow(InvalidCsvError);
     expect(() => parseCsv(`Id,Nombre\n1,x\n`)).toThrow(
@@ -64,12 +92,6 @@ describe('parseCsv', () => {
 
   it('rejects an empty file', () => {
     expect(() => parseCsv('')).toThrow(InvalidCsvError);
-  });
-
-  it('rejects a file with broken quoting', () => {
-    expect(() => parseCsv(`${HEADER}\n2,"sin cerrar,x\n`)).toThrow(
-      InvalidCsvError,
-    );
   });
 });
 

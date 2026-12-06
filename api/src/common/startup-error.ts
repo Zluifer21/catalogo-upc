@@ -15,5 +15,11 @@ export function describeStartupError(error: unknown): string {
       'Ejecuta: docker compose up -d --wait'
     );
   }
+  if (codes.includes('42P01')) {
+    return (
+      'Faltan las tablas de la base de datos. ¿Se aplicaron las migraciones? ' +
+      'Ejecuta: npm run migration:run'
+    );
+  }
   return error instanceof Error ? error.message : String(error);
 }

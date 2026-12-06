@@ -16,8 +16,16 @@ export const EXPECTED_HEADER = [
 ] as const;
 
 interface ParsedRecord {
+  /** The record exactly as written in the file, line breaks included. */
+  raw: string;
   record: string[];
-  info: { lines: number };
+}
+
+/** CRLF counts as one break, like editors do; csv-parse counts it differently. */
+const LINE_BREAK = /\r\n|\n|\r/g;
+
+function countLineBreaks(text: string): number {
+  return text.match(LINE_BREAK)?.length ?? 0;
 }
 
 function matchesExpectedHeader(record: readonly string[]): boolean {
@@ -27,29 +35,26 @@ function matchesExpectedHeader(record: readonly string[]): boolean {
   );
 }
 
-/** Line where a record starts; `info.lines` is the line where it ends. */
-function startLine(parsed: ParsedRecord): number {
-  const embeddedNewlines = parsed.record.reduce(
-    (total, field) => total + field.split('\n').length - 1,
-    0,
-  );
-  return parsed.info.lines - embeddedNewlines;
-}
-
 /**
- * Parses the CSV tolerantly: a UTF-8 BOM is ignored and rows with a different
- * number of columns are kept, so they reach validation and go to quarantine
- * instead of aborting the whole load. The header is line 1.
+ * Parses the CSV tolerantly: a UTF-8 BOM is ignored, rows with a different
+ * number of columns are kept so they reach validation and go to quarantine,
+ * and a quote inside an unquoted field (an inch mark, for example) is kept as
+ * text. Quotes that are never closed still fail the whole file, because the
+ * rest of it can no longer be told apart. The header is line 1.
  */
 export function parseCsv(content: string | Buffer): RawRow[] {
+  const text = (
+    typeof content === 'string' ? content : content.toString('utf8')
+  ).replace(/^\uFEFF/, '');
+
   let records: ParsedRecord[];
   try {
-    // csv-parse types do not describe the shape returned when `info` is on.
-    records = parse(content, {
-      bom: true,
+    // csv-parse types do not describe the shape returned when `raw` is on.
+    records = parse(text, {
       relax_column_count: true,
+      relax_quotes: true,
       skip_empty_lines: true,
-      info: true,
+      raw: true,
     }) as unknown as ParsedRecord[];
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
@@ -65,8 +70,30 @@ export function parseCsv(content: string | Buffer): RawRow[] {
     );
   }
 
+  // Records appear in order: advance a cursor to the end of each one and count
+  // line breaks ourselves, so the numbers match what an editor shows whatever
+  // the line endings are. `line` is the line number at `cursor`.
+  let cursor = 0;
+  let line = 1;
+  const locate = (parsed: ParsedRecord): number => {
+    // csv-parse adds blank lines and half a CRLF around `raw`; only the part
+    // between the first and last character of the record matters here.
+    const body = parsed.raw.replace(/^[\r\n]+|[\r\n]+$/g, '');
+    const start = text.indexOf(body, cursor);
+    if (start < 0) {
+      throw new InvalidCsvError(
+        'No se pudo determinar la línea de una fila del CSV',
+      );
+    }
+    const startLine = line + countLineBreaks(text.slice(cursor, start));
+    cursor = start + body.length;
+    line = startLine + countLineBreaks(body);
+    return startLine;
+  };
+
+  locate(header);
   return data.map((parsed) => ({
-    lineNumber: startLine(parsed),
+    lineNumber: locate(parsed),
     fields: parsed.record,
   }));
 }
