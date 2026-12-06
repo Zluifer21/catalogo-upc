@@ -19,8 +19,8 @@
 
 ## 4. Pruebas de integración de la API
 
-- [ ] 4.1 Escribir las pruebas de integración con `supertest` y una base temporal que cubran los escenarios de la capacidad `autenticacion`: login válido e inválido (mismo mensaje), atributos de la cookie, token con `X-Jwt-Secret`, manipulado, `none` y expirado, Bearer y cookie, token en el cuerpo, usuario desactivado, cambio de rol y usuario eliminado con un token vigente, `/auth/me`, logout, CSRF, límite de intentos, `helmet` y CORS
-- [ ] 4.2 Verificar que las pruebas detectan fallos reales rompiendo a propósito el algoritmo fijado, la revalidación del usuario y el guard global, y restaurando el código después
+- [x] 4.1 Escribir las pruebas de integración con `supertest` y una base temporal que cubran los escenarios de la capacidad `autenticacion`: login válido e inválido (mismo mensaje), atributos de la cookie, token con `X-Jwt-Secret`, manipulado, `none` y expirado, Bearer y cookie, token en el cuerpo, usuario desactivado, cambio de rol y usuario eliminado con un token vigente, `/auth/me`, logout, CSRF, límite de intentos, `helmet` y CORS
+- [x] 4.2 Verificar que las pruebas detectan fallos reales rompiendo a propósito el algoritmo fijado, la revalidación del usuario y el guard global, y restaurando el código después
 
 ## 5. Esqueleto de la aplicación web
 
