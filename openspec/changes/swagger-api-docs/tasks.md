@@ -2,8 +2,8 @@
 
 ## 1. Base de la documentación
 
-- [ ] 1.1 Instalar `@nestjs/swagger` 11 y el validador de OpenAPI de desarrollo; crear `api/src/docs` con la configuración (título, descripción, etiquetas, esquemas de seguridad, interceptor de `X-Requested-With`) y montarla desde `configureApp` solo con `NODE_ENV` `development` o `test`; verificar con `npm run build`, con `curl` a `/docs` y `/docs-json` en desarrollo y con pruebas de integración de que con `production`, `prod` y sin `NODE_ENV` responden 404
-- [ ] 1.2 Verificar que la interfaz carga con `helmet` activo: revisar las cabeceras de seguridad de `/docs` y que sus recursos responden 200; relajar la política de contenido solo para `/docs` si hiciera falta y probarlo
+- [x] 1.1 Instalar `@nestjs/swagger` 11 y el validador de OpenAPI de desarrollo; crear `api/src/docs` con la configuración (título, descripción, etiquetas, esquemas de seguridad, interceptor de `X-Requested-With`) y montarla desde `configureApp` solo con `NODE_ENV` `development` o `test`; verificar con `npm run build`, con `curl` a `/docs` y `/docs-json` en desarrollo y con pruebas de integración de que con `production`, `prod` y sin `NODE_ENV` responden 404
+- [x] 1.2 Verificar que la interfaz carga con `helmet` activo: revisar las cabeceras de seguridad de `/docs` y que sus recursos responden 200; relajar la política de contenido solo para `/docs` si hiciera falta y probarlo
 
 ## 2. Describir la API
 

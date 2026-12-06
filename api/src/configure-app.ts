@@ -8,6 +8,7 @@ import { AUTH_CONFIG, type AuthConfig } from './auth/auth.constants';
 import { AllExceptionsFilter } from './common/all-exceptions.filter';
 import { showsErrorDetails } from './common/environment';
 import { requestIdMiddleware } from './common/request-id';
+import { setupDocs } from './docs/setup-docs';
 
 /**
  * Shared by main.ts and the integration tests, so tests exercise exactly what runs.
@@ -45,4 +46,9 @@ export function configureApp(app: INestApplication): void {
       stopAtFirstError: true,
     }),
   );
+
+  // The API contract is public while published: only in development and test.
+  if (showsErrorDetails(app.get(ConfigService).get<string>('NODE_ENV'))) {
+    setupDocs(app);
+  }
 }
