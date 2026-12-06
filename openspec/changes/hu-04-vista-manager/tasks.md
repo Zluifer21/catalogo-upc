@@ -2,9 +2,9 @@
 
 ## 1. Matriz de permisos de la API
 
-- [ ] 1.1 Escribir la prueba de integración dirigida por tabla: cada ruta de productos y categorías con cada identidad (sin sesión, manager, administrador) y cada forma de token (cookie y `Authorization: Bearer`), con el estado esperado y la huella del catálogo antes y después de cada rechazo; verificar que pasa contra la API actual
-- [ ] 1.2 Escribir las pruebas de que el rol sale de la base de datos (token firmado con `role: admin` de un manager, manager desactivado con un token vigente) y de que los dos managers y administradores reciben las mismas respuestas de consulta; verificar que pasan
-- [ ] 1.3 Verificar que la matriz detecta fallos reales rompiendo a propósito, uno por uno, el `RolesGuard`, el rol tomado del token, la protección de una sola de las tres rutas de escritura y la comprobación de sesión de una ruta de consulta, y restaurando el código después
+- [x] 1.1 Escribir la prueba de integración dirigida por tabla: cada ruta de productos y categorías con cada identidad (sin sesión, manager, administrador) y cada forma de token (cookie y `Authorization: Bearer`), con el estado esperado y la huella del catálogo antes y después de cada rechazo; verificar que pasa contra la API actual
+- [x] 1.2 Escribir las pruebas de que el rol sale de la base de datos (token firmado con `role: admin` de un manager, manager desactivado con un token vigente) y de que los dos managers y administradores reciben las mismas respuestas de consulta; verificar que pasan
+- [x] 1.3 Verificar que la matriz detecta fallos reales rompiendo a propósito, uno por uno, el `RolesGuard`, el rol tomado del token, la protección de una sola de las tres rutas de escritura y la comprobación de sesión de una ruta de consulta, y restaurando el código después
 
 ## 2. Matriz de pantallas de la web
 
