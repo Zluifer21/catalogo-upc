@@ -16,9 +16,12 @@ export class Product {
   @PrimaryGeneratedColumn('identity')
   id!: number;
 
-  /** Id found in the source CSV. Not unique: the CSV repeats some ids. */
-  @Column({ name: 'source_id', type: 'integer' })
-  sourceId!: number;
+  /**
+   * Id found in the source CSV. Not unique: the CSV repeats some ids. Null for
+   * products created through the API, which do not come from a CSV (D-44).
+   */
+  @Column({ name: 'source_id', type: 'integer', nullable: true })
+  sourceId!: number | null;
 
   @Column({ name: 'upc_code', type: 'char', length: 12, unique: true })
   upcCode!: string;
