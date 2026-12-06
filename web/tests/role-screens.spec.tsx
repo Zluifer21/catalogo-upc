@@ -2,7 +2,6 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import ProductDetailPage from '@/app/products/[id]/page';
 import EditProductPage from '@/app/products/[id]/edit/page';
-import NewProductPage from '@/app/products/new/page';
 import ProductsPage from '@/app/products/page';
 import { SessionProvider } from '@/lib/session';
 import { ADMIN, installFakeApi, MANAGER } from './fake-api';
@@ -45,7 +44,7 @@ const button = (name: string) => () =>
 const field = (label: string) => () => screen.queryAllByLabelText(label);
 
 const CONTROLS: Record<string, () => unknown[]> = {
-  'link Nuevo producto': link('Nuevo producto'),
+  'button Nuevo producto': button('Nuevo producto'),
   'link Editar': link('Editar'),
   'button Eliminar': button('Eliminar'),
   'link Ver': link('Ver'),
@@ -63,7 +62,7 @@ const SCREENS: Screen[] = [
     sees: {
       admin: {
         present: [
-          'link Nuevo producto',
+          'button Nuevo producto',
           'link Editar',
           'button Eliminar',
           'link Ver',
@@ -72,7 +71,7 @@ const SCREENS: Screen[] = [
       },
       manager: {
         present: ['link Ver'],
-        absent: ['link Nuevo producto', 'link Editar', 'button Eliminar'],
+        absent: ['button Nuevo producto', 'link Editar', 'button Eliminar'],
       },
     },
   },
@@ -89,19 +88,6 @@ const SCREENS: Screen[] = [
       manager: {
         present: ['link Volver al listado'],
         absent: ['link Editar', 'button Eliminar'],
-      },
-    },
-  },
-  {
-    name: 'new /products/new',
-    element: () => <NewProductPage />,
-    ready: () => screen.findByLabelText('Código UPC'),
-    adminOnly: true,
-    sees: {
-      admin: { present: ['field Código UPC', 'button Guardar'], absent: [] },
-      manager: {
-        present: [],
-        absent: ['field Código UPC', 'button Guardar'],
       },
     },
   },

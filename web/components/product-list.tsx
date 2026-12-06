@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { DeleteDialog } from '@/components/delete-dialog';
+import { ProductCreateDialog } from '@/components/product-create-dialog';
 import { ApiError } from '@/lib/api-client';
 import { formatUtc } from '@/lib/format';
 import {
@@ -130,9 +131,16 @@ export function ProductList() {
     return () => controller.abort();
   }, [params, requestKey]);
 
+  const [creating, setCreating] = useState(false);
   const [pendingDelete, setPendingDelete] = useState<Product | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+
+  function handleCreated() {
+    setCreating(false);
+    setNotice(NOTICES.created);
+    setReloads((n) => n + 1);
+  }
 
   function closeDialog() {
     setPendingDelete(null);
@@ -206,9 +214,9 @@ export function ProductList() {
       <div className="encabezado-pagina">
         <h2 id="titulo-productos">Productos</h2>
         {isAdmin && (
-          <Link className="boton" href="/products/new">
+          <button type="button" onClick={() => setCreating(true)}>
             Nuevo producto
-          </Link>
+          </button>
         )}
       </div>
 
@@ -368,6 +376,12 @@ export function ProductList() {
             </button>
           </nav>
         </>
+      )}
+      {creating && (
+        <ProductCreateDialog
+          onCreated={handleCreated}
+          onClose={() => setCreating(false)}
+        />
       )}
       {pendingDelete && (
         <DeleteDialog

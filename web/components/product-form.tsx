@@ -8,6 +8,7 @@ import { formatUtc } from '@/lib/format';
 import {
   cleanProductInput,
   MAX_DESCRIPTION_LENGTH,
+  UPC_LENGTH,
   UPC_PATTERN,
   validateProduct,
   type ProductErrors,
@@ -44,9 +45,23 @@ function isAbort(error: unknown): boolean {
 interface ProductFormProps {
   /** Present when editing; absent when creating. */
   productId?: string;
+  /** Runs instead of navigating back to /products after a successful save. */
+  onSuccess?: () => void;
+  /** Renders Cancel as a button calling this handler instead of a link. */
+  onCancel?: () => void;
+  /** Keeps a host modal aware of in-flight submissions (e.g. to guard Escape). */
+  onSubmittingChange?: (submitting: boolean) => void;
+  /** Optional heading id so a host <dialog> can reference it via aria-labelledby. */
+  titleId?: string;
 }
 
-export function ProductForm({ productId }: ProductFormProps) {
+export function ProductForm({
+  productId,
+  onSuccess,
+  onCancel,
+  onSubmittingChange,
+  titleId = 'titulo-formulario',
+}: ProductFormProps) {
   const router = useRouter();
   const editing = productId !== undefined;
 
@@ -63,6 +78,10 @@ export function ProductForm({ productId }: ProductFormProps) {
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   // Which UPC was checked against the catalog, and what was found.
   const [duplicate, setDuplicate] = useState<{ upc: string; found: boolean }>();
+
+  useEffect(() => {
+    onSubmittingChange?.(submitting);
+  }, [onSubmittingChange, submitting]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -169,7 +188,8 @@ export function ProductForm({ productId }: ProductFormProps) {
     try {
       if (editing) await updateProduct(productId, input);
       else await createProduct(input);
-      router.push(`/products?notice=${editing ? 'updated' : 'created'}`);
+      if (onSuccess) onSuccess();
+      else router.push(`/products?notice=${editing ? 'updated' : 'created'}`);
     } catch (error) {
       if (error instanceof ApiError && error.status === 409) {
         setErrors({ upcCode: 'Este código UPC ya existe.' });
@@ -211,10 +231,8 @@ export function ProductForm({ productId }: ProductFormProps) {
   const product = loaded?.kind === 'ready' ? loaded.product : null;
 
   return (
-    <section aria-labelledby="titulo-formulario">
-      <h2 id="titulo-formulario">
-        {editing ? 'Editar producto' : 'Nuevo producto'}
-      </h2>
+    <section aria-labelledby={titleId}>
+      <h2 id={titleId}>{editing ? 'Editar producto' : 'Nuevo producto'}</h2>
 
       <form className="formulario" onSubmit={handleSubmit} noValidate>
         <div className="campo">
@@ -223,6 +241,7 @@ export function ProductForm({ productId }: ProductFormProps) {
             id="upcCode"
             inputMode="numeric"
             autoComplete="off"
+            maxLength={UPC_LENGTH}
             value={values.upcCode}
             onChange={(event) => change('upcCode', event.target.value)}
             aria-invalid={errors.upcCode ? true : undefined}
@@ -248,9 +267,10 @@ export function ProductForm({ productId }: ProductFormProps) {
 
         <div className="campo">
           <label htmlFor="upcDescription">Descripción</label>
-          <input
+          <textarea
             id="upcDescription"
-            autoComplete="off"
+            rows={3}
+            maxLength={MAX_DESCRIPTION_LENGTH}
             value={values.upcDescription}
             onChange={(event) => change('upcDescription', event.target.value)}
             aria-invalid={errors.upcDescription ? true : undefined}
@@ -342,9 +362,20 @@ export function ProductForm({ productId }: ProductFormProps) {
           <button type="submit" disabled={submitting}>
             {submitting ? 'Guardando…' : 'Guardar'}
           </button>
-          <Link className="boton boton-secundario" href="/products">
-            Cancelar
-          </Link>
+          {onCancel ? (
+            <button
+              type="button"
+              className="secundario"
+              onClick={onCancel}
+              disabled={submitting}
+            >
+              Cancelar
+            </button>
+          ) : (
+            <Link className="boton boton-secundario" href="/products">
+              Cancelar
+            </Link>
+          )}
         </div>
       </form>
     </section>
