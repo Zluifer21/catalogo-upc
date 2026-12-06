@@ -19,8 +19,8 @@
 
 ## 4. Pruebas de integración de la API
 
-- [ ] 4.1 Escribir las pruebas de integración con una base temporal para los escenarios de `productos-api`: listado y paginación, filtros y comodines, detalle, alta con autor y fechas, validaciones, 409 en alta, edición y altas simultáneas, edición, baja, roles (incluido el orden 403 antes de 400 y el cambio de rol con un token vigente), categorías y formato de errores
-- [ ] 4.2 Verificar que las pruebas detectan fallos reales rompiendo a propósito el `RolesGuard`, la traducción del 409, la pertenencia de la subcategoría, el escape del comodín y el filtro de errores, y restaurando el código después
+- [x] 4.1 Escribir las pruebas de integración con una base temporal para los escenarios de `productos-api`: listado y paginación, filtros y comodines, detalle, alta con autor y fechas, validaciones, 409 en alta, edición y altas simultáneas, edición, baja, roles (incluido el orden 403 antes de 400 y el cambio de rol con un token vigente), categorías y formato de errores
+- [x] 4.2 Verificar que las pruebas detectan fallos reales rompiendo a propósito el `RolesGuard`, la traducción del 409, la pertenencia de la subcategoría, el escape del comodín y el filtro de errores, y restaurando el código después
 
 ## 5. Pantallas de la aplicación web
 
