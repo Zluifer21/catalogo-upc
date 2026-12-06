@@ -59,8 +59,8 @@ catalogo-upc/
 
 ## 5. Modelo de datos
 
-- `categories(code PK, name)`
-- `subcategories(code PK, category_code FK → categories, name)`
+- `categories(code PK)`  (el `code` es el identificador y el nombre; no hay campo de nombre aparte)
+- `subcategories(code PK, category_code FK → categories)`
 - `products(id PK, source_id int NULL, upc_code char(12) UNIQUE, upc_description, subcategory_code FK, date_added timestamptz, updated_date timestamptz, added_by, modified_by)`
   La categoría se obtiene por la subcategoría; la API valida que `categoryCode` coincida.
   `source_id` no es único: el CSV repite Ids (2 y 50).
@@ -81,7 +81,7 @@ Reglas propuestas (se confirman al implementar):
 |---|---|
 | Espacios al inicio o final (UPC, textos) | Normaliza (trim) |
 | Códigos en minúscula (`lac`, `lac-yog`) | Normaliza a mayúscula |
-| UPC de 11 dígitos (cero inicial perdido) | Rellena con ceros; si choca con otro UPC, la segunda fila va a cuarentena |
+| UPC de 11 dígitos (Id 103) | Rechaza: no se completa con un cero, porque colisionaría con un producto distinto (D-21) |
 | UPC con notación científica (`4.24E+11`) o con letras (`32871O122691`) | Rechaza (irrecuperable) |
 | Fila idéntica repetida (Id 2) | Marca `duplicate`, no duplica |
 | Mismo UPC con otro producto | La primera fila gana; la otra queda `duplicate` con motivo |
@@ -159,3 +159,4 @@ Las diferencias respecto al enunciado se explican en la sección "Supuestos y de
 - 2026-12-06 · Convención de idioma: en inglés solo el código; los mensajes de commit, las ramas y la documentación en español, porque el evaluador habla español y no se sabe si habla inglés.
 - 2026-12-06 · Método de trabajo documentado: OpenSpec, una rama por historia con `merge --no-ff`, trailers en los commits, `ia/decisiones.md` y puertas de calidad. La checklist pasa de commits sueltos a ramas por historia.
 - 2026-12-06 · OpenSpec inicializado para Claude Code con artefactos en español (`openspec/config.yaml` incluye el contexto del proyecto). Las reglas de trabajo con la IA quedan en `ia/README.md`. Rama `bootstrap` completa.
+- 2026-12-06 · HU-01: propuesta en OpenSpec (catálogo y carga inicial) y exploración de sus decisiones. Cambio: el UPC de 11 dígitos se rechaza en lugar de completarse con un cero (D-21); resultado esperado de la carga 107 cargadas, 2 duplicadas y 11 rechazadas (D-19 a D-23).

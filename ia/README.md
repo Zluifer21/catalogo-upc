@@ -42,6 +42,7 @@ Esta documentación solo registra conversaciones y decisiones que ocurrieron de 
 | Aceptar `token` en el body como respaldo | Descartado | El token viaja solo en cookie o `Authorization: Bearer` (D-05) |
 | Token con expiración configurable y mensaje de login genérico | Aceptado | Reduce el riesgo de un token robado y la enumeración de usuarios (D-06) |
 | Mantener `.env` fuera de git y generar los secretos con un script | Descartado | Se implementó y se probó, pero el enunciado exige versionar el `.env`. Se versiona con valores solo de desarrollo y se documenta el motivo en el propio archivo (D-18) |
+| Completar con un cero los UPC de 11 dígitos (diseño inicial de HU-01) | Descartado | La exploración mostró que el único caso es un producto distinto del que colisionaría; se rechaza el UPC (D-21) |
 | Normalizar lo seguro del CSV y poner el resto en cuarentena | Aceptado | Cumple "no perder registros" sin romper la unicidad del UPC (D-11) |
 | Filas 111 y 118 del CSV a cuarentena | Aceptado | No se adivinan datos |
 | UPC como `CHAR(12)` en lugar de numérico | Aceptado | Evita perder ceros a la izquierda y colisiones (D-08) |
