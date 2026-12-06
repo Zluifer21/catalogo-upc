@@ -25,16 +25,13 @@ Restricción: antes de implementar nada, presenta la propuesta para que la aprue
 
 Preguntas posteriores del orquestador sobre el mismo tema:
 
->
 ```
 Define cómo se representa cada historia de usuario en el historial de Git (un commit,
 una rama con varios commits u otra opción) y justifica la elección frente a los
 criterios de la prueba: trabajo incremental y mensajes de commit claros.
 ```
 
-
->
- ```
+```
 Incluye en el plan inicial el método de trabajo: uso de OpenSpec, una rama por historia
 con varios commits, convención de commits y puertas de calidad. Actualiza el plan antes
 de cada commit.

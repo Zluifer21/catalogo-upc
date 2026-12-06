@@ -13,8 +13,16 @@ Esta documentación solo registra conversaciones y decisiones que ocurrieron de 
 
 - **Orquestador (persona):** define las decisiones, aprueba cada propuesta antes de implementarla y revisa cada diff antes de unirlo a `main`.
 - **Agente (Claude Code):** analiza, propone, redacta especificaciones, implementa y ejecuta las verificaciones.
-- **Reglas del agente:** `CLAUDE.md` en la raíz del repo.
 - **Método:** una rama por historia (`change/HU-0X-...`) con commits pequeños, unida a `main` con `merge --no-ff`. Cada commit lleva trailers `Change:`, `Spec:` y `Decision:`. Detalle en `planes/00-plan-maestro.md`.
+
+## Reglas de trabajo con la IA
+
+- El agente no hace commit ni push sin autorización explícita del orquestador.
+- Antes de cada commit se muestra el diff y se actualiza el plan (`planes/00-plan-maestro.md`).
+- Cada decisión relevante se registra en `decisiones.md`, con su motivo y la alternativa descartada.
+- Las propuestas se aprueban antes de implementarse; el orquestador revisa cada cambio antes de unirlo a `main`.
+- Convención de idioma: en inglés solo el código; commits, ramas, documentación y textos para el usuario en español.
+- Nunca se incluyen secretos reales ni datos personales en el repositorio.
 
 ## Contenido de la carpeta
 

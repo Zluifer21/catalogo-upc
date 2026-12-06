@@ -131,7 +131,7 @@ Códigos: 400 validación, 401 sin sesión, 403 rol insuficiente, 404 no existe,
 
 | Orden | Rama | Contenido | Estado |
 |---|---|---|---|
-| 0 | `bootstrap` | compose (127.0.0.1), `.env`, `ia/`, `openspec init`, `CLAUDE.md` saneado | [ ] |
+| 0 | `bootstrap` | compose (127.0.0.1), `.env`, `ia/`, `openspec init` | [x] |
 | 1 | `change/HU-01-catalogo-y-carga` | modelo y migraciones, carga CLI idempotente con cuarentena, resumen, usuarios sembrados | [ ] |
 | 2 | `change/HU-03-autenticacion` | hash de contraseñas, login, cookie HttpOnly, guards, `/auth/me`, logout | [ ] |
 | 3 | `change/HU-02-crud-productos` | API de productos, categorías y subcategorías, validaciones 400/404/409; Front: listado, detalle, formulario y borrado | [ ] |
@@ -158,3 +158,4 @@ Las diferencias respecto al enunciado se explican en la sección "Supuestos y de
 - 2026-12-06 · Se versiona `.env` con valores solo de desarrollo porque el enunciado lo exige; sin `.env.example` ni script de generación (D-18).
 - 2026-12-06 · Convención de idioma: en inglés solo el código; los mensajes de commit, las ramas y la documentación en español, porque el evaluador habla español y no se sabe si habla inglés.
 - 2026-12-06 · Método de trabajo documentado: OpenSpec, una rama por historia con `merge --no-ff`, trailers en los commits, `ia/decisiones.md` y puertas de calidad. La checklist pasa de commits sueltos a ramas por historia.
+- 2026-12-06 · OpenSpec inicializado para Claude Code con artefactos en español (`openspec/config.yaml` incluye el contexto del proyecto). Las reglas de trabajo con la IA quedan en `ia/README.md`. Rama `bootstrap` completa.

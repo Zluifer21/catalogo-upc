@@ -1,0 +1,38 @@
+schema: spec-driven
+
+context: |
+  Language: es
+  All artifacts must be written in es.
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+
+  Proyecto: catálogo de productos UPC (prueba técnica full-stack).
+  Stack: NestJS (API), Next.js (Front), PostgreSQL 16, TypeORM con migraciones.
+  Convenciones: el código fuente (identificadores y comentarios) va en inglés; los
+  artefactos de OpenSpec, la documentación, los mensajes de commit y los nombres de
+  rama van en español.
+  Trazabilidad: cada cambio corresponde a una historia de usuario (HU-01 a HU-04 y
+  extras HU-E1 a HU-E3). Las decisiones de diseño vigentes están en ia/decisiones.md
+  y el plan en ia/planes/00-plan-maestro.md; no contradecirlos sin registrar una
+  nueva decisión.
+
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+# Example:
+#   rules:
+#     proposal:
+#       - Keep proposals under 500 words
+#       - Always state what is out of scope
+#     tasks:
+#       - Break tasks into chunks of max 2 hours
+
+# Per-operation guidance (optional)
+# Add advisory guidance for how apply and archive work should be conducted.
+# This is separate from artifact rules above.
+# Example:
+#   operations:
+#     apply:
+#       guidance:
+#         - Keep test summaries concise
+#     archive:
+#       guidance:
+#         - Summarize the archive outcome before finishing
