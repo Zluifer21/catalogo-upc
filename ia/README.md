@@ -74,3 +74,5 @@ Esta tabla se amplía al cerrar cada historia.
 | Implementar HU-04 como funcionalidad nueva | Modificado | Ya estaba cubierta por HU-02; el orquestador eligió una historia de verificación: matrices de permisos por tabla, sin código funcional nuevo (D-53) |
 | Cumplir el healthcheck de HU-E2 haciendo que la API corra siempre en Docker | Modificado | Cambiaría el arranque documentado; se agrega como servicio opcional en el perfil `app` (D-55) |
 | Usar `@nestjs/terminus` para el endpoint de salud | Descartado | Con una sola dependencia, una consulta con tope de tiempo es menos código y menos superficie (D-54) |
+| Usar el plugin de CLI de Swagger para deducir los esquemas | Descartado | Jest compila sin el plugin y el documento de las pruebas diferiría del real; se usan decoradores explícitos (D-57) |
+| Publicar `/docs` en todos los entornos | Modificado | Solo con `NODE_ENV` `development` o `test`, para no regalar el mapa de la API sin sesión (D-56) |

@@ -17,8 +17,8 @@
 
 ## 4. Documentación del proyecto
 
-- [ ] 4.1 Agregar al README la sección de la documentación de la API: cómo abrirla, cómo iniciar sesión y probar desde la interfaz, y por qué no se publica en producción; verificar que lo descrito funciona tal como está escrito
-- [ ] 4.2 Registrar las decisiones nuevas en `ia/decisiones.md`, actualizar `ia/README.md`, el plan del repositorio y `PLAN.md`; verificar que cada decisión tiene su ID y motivo
+- [x] 4.1 Agregar al README la sección de la documentación de la API: cómo abrirla, cómo iniciar sesión y probar desde la interfaz, y por qué no se publica en producción; verificar que lo descrito funciona tal como está escrito
+- [x] 4.2 Registrar las decisiones nuevas en `ia/decisiones.md`, actualizar `ia/README.md`, el plan del repositorio y `PLAN.md`; verificar que cada decisión tiene su ID y motivo
 
 ## 5. Cierre de la historia
 
