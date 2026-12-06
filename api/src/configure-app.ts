@@ -37,6 +37,12 @@ export function configureApp(app: INestApplication): void {
     credentials: true,
   });
   app.useGlobalPipes(
-    new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true }),
+    new ValidationPipe({
+      whitelist: true,
+      forbidNonWhitelisted: true,
+      // Needed to normalize inputs; stopAtFirstError gives one message per field.
+      transform: true,
+      stopAtFirstError: true,
+    }),
   );
 }

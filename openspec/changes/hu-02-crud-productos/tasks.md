@@ -12,10 +12,10 @@
 
 ## 3. API de categorías y productos
 
-- [ ] 3.1 Implementar `GET /categories` y `GET /categories/:categoryCode/subcategories`; verificar con `curl` que devuelven 5 categorías y las subcategorías de `LAC`, y que una categoría inexistente da 404
-- [ ] 3.2 Implementar los DTO de producto y de consulta con sus validaciones y la normalización de códigos; verificar con pruebas Jest de cada escenario de validación del spec: UPC `4.24E+11`, con letra, de 11 dígitos y numérico, descripción vacía o larga, códigos vacíos y campos de auditoría en el cuerpo
-- [ ] 3.3 Implementar el servicio de productos: listado paginado con filtros y orden estable, detalle, alta, edición y baja, con la pertenencia de la subcategoría, el 409 por la restricción única y el autor y las fechas fijados por el servidor; verificar con pruebas Jest del servicio sobre un repositorio simulado
-- [ ] 3.4 Implementar el controlador con las rutas, los códigos de estado y `@Roles('admin')` en la escritura; verificar con `curl` el alta, la edición y la baja de un producto como administrador, y el 403 de un manager
+- [x] 3.1 Implementar `GET /categories` y `GET /categories/:categoryCode/subcategories`; verificar con `curl` que devuelven 5 categorías y las subcategorías de `LAC`, y que una categoría inexistente da 404
+- [x] 3.2 Implementar los DTO de producto y de consulta con sus validaciones y la normalización de códigos; verificar con pruebas Jest de cada escenario de validación del spec: UPC `4.24E+11`, con letra, de 11 dígitos y numérico, descripción vacía o larga, códigos vacíos y campos de auditoría en el cuerpo
+- [x] 3.3 Implementar el servicio de productos: listado paginado con filtros y orden estable, detalle, alta, edición y baja, con la pertenencia de la subcategoría, el 409 por la restricción única y el autor y las fechas fijados por el servidor; verificar con pruebas Jest del servicio sobre un repositorio simulado
+- [x] 3.4 Implementar el controlador con las rutas, los códigos de estado y `@Roles('admin')` en la escritura; verificar con `curl` el alta, la edición y la baja de un producto como administrador, y el 403 de un manager
 
 ## 4. Pruebas de integración de la API
 
