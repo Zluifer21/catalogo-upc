@@ -338,14 +338,23 @@ td {
   background: rgb(0 0 0 / 0.4);
 }
 
+button.enlace,
 button.enlace-peligro {
   padding: 0;
   font-weight: 400;
-  color: var(--error);
   background: none;
   text-decoration: underline;
 }
 
+button.enlace {
+  color: var(--primario);
+}
+
+button.enlace-peligro {
+  color: var(--error);
+}
+
+button.enlace:hover:not(:disabled),
 button.enlace-peligro:hover:not(:disabled) {
   background: none;
 }

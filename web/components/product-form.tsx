@@ -213,7 +213,15 @@ export function ProductForm({
         <p role="alert" className="error-formulario">
           El producto no existe
         </p>
-        <Link href="/products">Volver al listado</Link>
+        {onCancel ? (
+          <div className="acciones-formulario">
+            <button type="button" className="secundario" onClick={onCancel}>
+              Cerrar
+            </button>
+          </div>
+        ) : (
+          <Link href="/products">Volver al listado</Link>
+        )}
       </section>
     );
   }
@@ -223,7 +231,15 @@ export function ProductForm({
         <p role="alert" className="error-formulario">
           {loaded.message}
         </p>
-        <Link href="/products">Volver al listado</Link>
+        {onCancel ? (
+          <div className="acciones-formulario">
+            <button type="button" className="secundario" onClick={onCancel}>
+              Cerrar
+            </button>
+          </div>
+        ) : (
+          <Link href="/products">Volver al listado</Link>
+        )}
       </section>
     );
   }

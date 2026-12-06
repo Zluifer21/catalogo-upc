@@ -256,14 +256,14 @@ describe('actions by role', () => {
     renderList({ session: ADMIN });
     await screen.findByText(/Página 1 de 3/);
     expect(screen.getByRole('button', { name: 'Nuevo producto' })).toBeTruthy();
-    expect(screen.getAllByRole('link', { name: 'Editar' })).toHaveLength(20);
+    expect(screen.getAllByRole('button', { name: 'Editar' })).toHaveLength(20);
   });
 
   it('hides them from a manager, who can still open the detail', async () => {
     renderList({ session: MANAGER });
     await screen.findByText(/Página 1 de 3/);
     expect(screen.queryByRole('button', { name: 'Nuevo producto' })).toBeNull();
-    expect(screen.queryByRole('link', { name: 'Editar' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Editar' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Eliminar' })).toBeNull();
     const link = screen.getAllByRole('link', { name: 'Ver' })[0];
     expect(link.getAttribute('href')).toBe('/products/45');
