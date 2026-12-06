@@ -12,8 +12,8 @@
 
 ## 3. Pruebas de la documentación
 
-- [ ] 3.1 Escribir las pruebas de integración: documento válido según el validador, completitud frente a las rutas registradas, seguridad declarada en las operaciones protegidas y no en las públicas, rol `admin` y 403 en las escrituras, ejemplos y campos obligatorios, y ausencia de secretos
-- [ ] 3.2 Verificar que las pruebas detectan fallos reales rompiendo a propósito la publicación según `NODE_ENV`, quitando la anotación de una ruta, quitando la seguridad de una operación protegida y cambiando una propiedad de un modelo, y restaurando el código después
+- [x] 3.1 Escribir las pruebas de integración: documento válido según el validador, completitud frente a las rutas registradas, seguridad declarada en las operaciones protegidas y no en las públicas, rol `admin` y 403 en las escrituras, ejemplos y campos obligatorios, y ausencia de secretos
+- [x] 3.2 Verificar que las pruebas detectan fallos reales rompiendo a propósito la publicación según `NODE_ENV`, quitando la anotación de una ruta, quitando la seguridad de una operación protegida y cambiando una propiedad de un modelo, y restaurando el código después
 
 ## 4. Documentación del proyecto
 
