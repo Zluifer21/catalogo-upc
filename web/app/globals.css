@@ -60,14 +60,20 @@ label {
   font-weight: 600;
 }
 
-input {
+input,
+textarea {
   padding: 0.5rem 0.75rem;
   font: inherit;
   border: 1px solid var(--borde);
   border-radius: 0.375rem;
 }
 
-input[aria-invalid='true'] {
+textarea {
+  resize: vertical;
+}
+
+input[aria-invalid='true'],
+textarea[aria-invalid='true'] {
   border-color: var(--error);
 }
 
@@ -313,6 +319,19 @@ td {
   padding: 1.5rem;
   border: 1px solid var(--borde);
   border-radius: 0.5rem;
+}
+
+.dialogo-formulario {
+  width: min(32rem, calc(100vw - 2rem));
+  max-width: 32rem;
+}
+
+.dialogo .formulario {
+  max-width: none;
+  margin-top: 0.75rem;
+  padding: 0;
+  background: transparent;
+  border: 0;
 }
 
 .dialogo::backdrop {

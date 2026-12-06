@@ -255,14 +255,14 @@ describe('actions by role', () => {
   it('shows an admin «Nuevo producto» and «Editar»', async () => {
     renderList({ session: ADMIN });
     await screen.findByText(/Página 1 de 3/);
-    expect(screen.getByRole('link', { name: 'Nuevo producto' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Nuevo producto' })).toBeTruthy();
     expect(screen.getAllByRole('link', { name: 'Editar' })).toHaveLength(20);
   });
 
   it('hides them from a manager, who can still open the detail', async () => {
     renderList({ session: MANAGER });
     await screen.findByText(/Página 1 de 3/);
-    expect(screen.queryByRole('link', { name: 'Nuevo producto' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Nuevo producto' })).toBeNull();
     expect(screen.queryByRole('link', { name: 'Editar' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Eliminar' })).toBeNull();
     const link = screen.getAllByRole('link', { name: 'Ver' })[0];

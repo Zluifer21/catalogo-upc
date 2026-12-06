@@ -2,6 +2,7 @@ import type { ProductInput } from './products-api';
 
 export type ProductErrors = Partial<Record<keyof ProductInput, string>>;
 
+export const UPC_LENGTH = 12;
 export const UPC_PATTERN = /^[0-9]{12}$/;
 export const MAX_DESCRIPTION_LENGTH = 200;
 
