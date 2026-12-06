@@ -21,6 +21,7 @@ catalogo-upc/
 ├─ api/            NestJS
 ├─ web/            Next.js
 ├─ ia/             README.md, prompts/, planes/
+├─ docs/           lineamientos-de-codigo.md
 ├─ docker-compose.yml
 ├─ .env            (valores solo de desarrollo; se versiona porque la prueba lo exige)
 └─ README.md
@@ -59,9 +60,9 @@ catalogo-upc/
 
 ## 5. Modelo de datos
 
-- `categories(code PK, name)`
-- `subcategories(code PK, category_code FK → categories, name)`
-- `products(id PK, source_id int NULL, upc_code char(12) UNIQUE, upc_description, subcategory_code FK, date_added timestamptz, updated_date timestamptz, added_by, modified_by)`
+- `categories(code PK)`  (el `code` es el identificador y el nombre; no hay campo de nombre aparte)
+- `subcategories(code PK, category_code FK → categories)`
+- `products(id PK, source_id int, upc_code char(12) UNIQUE, upc_description, subcategory_code FK, date_added timestamptz, updated_date timestamptz, added_by text, modified_by text; sin FK a users, D-26)`
   La categoría se obtiene por la subcategoría; la API valida que `categoryCode` coincida.
   `source_id` no es único: el CSV repite Ids (2 y 50).
 - `users(id uuid PK, email UNIQUE, password_hash, role enum('admin','manager'), is_active)`
@@ -81,7 +82,7 @@ Reglas propuestas (se confirman al implementar):
 |---|---|
 | Espacios al inicio o final (UPC, textos) | Normaliza (trim) |
 | Códigos en minúscula (`lac`, `lac-yog`) | Normaliza a mayúscula |
-| UPC de 11 dígitos (cero inicial perdido) | Rellena con ceros; si choca con otro UPC, la segunda fila va a cuarentena |
+| UPC de 11 dígitos (Id 103) | Rechaza: no se completa con un cero, porque colisionaría con un producto distinto (D-21) |
 | UPC con notación científica (`4.24E+11`) o con letras (`32871O122691`) | Rechaza (irrecuperable) |
 | Fila idéntica repetida (Id 2) | Marca `duplicate`, no duplica |
 | Mismo UPC con otro producto | La primera fila gana; la otra queda `duplicate` con motivo |
@@ -125,7 +126,7 @@ Códigos: 400 validación, 401 sin sesión, 403 rol insuficiente, 404 no existe,
 
 **Idioma:** en inglés solo el código (identificadores y comentarios del código fuente), por convención. Todo lo demás en español, porque quien revisa habla español: mensajes de commit y de merge, nombres de rama, interfaz, mensajes de validación y de error de la API, README, `ia/`, artefactos de OpenSpec y los comentarios de archivos de configuración (`.env`, `docker-compose.yml`, `.gitignore`). Se mantienen en inglés los términos fijos de herramientas: el tipo del Conventional Commit y las claves de los trailers.
 
-**Puertas antes de cada merge:** `openspec validate --strict`, build, lint, tests y prueba manual de los escenarios. Se marcan en el `tasks.md` del cambio. Este plan y `ia/` se actualizan antes del merge.
+**Puertas antes de cada merge:** `/code-review high` con sus hallazgos pertinentes resueltos, `openspec validate --strict`, build, lint, tests y prueba manual de los escenarios. Se marcan en el `tasks.md` del cambio. El código sigue `docs/lineamientos-de-codigo.md`. Este plan y `ia/` se actualizan antes del merge.
 
 **Evidencia en `ia/`:** `README.md` (modelo de trabajo y tabla Propuesta de la IA → Aceptado/Modificado/Descartado), `decisiones.md` (ADR con IDs), `prompts/` y `planes/`. Solo conversaciones reales, sin rutas locales ni datos personales. El enunciado (PDF y `.md`) no se publica; se cita por ID de historia.
 
@@ -159,3 +160,11 @@ Las diferencias respecto al enunciado se explican en la sección "Supuestos y de
 - 2026-12-06 · Convención de idioma: en inglés solo el código; los mensajes de commit, las ramas y la documentación en español, porque el evaluador habla español y no se sabe si habla inglés.
 - 2026-12-06 · Método de trabajo documentado: OpenSpec, una rama por historia con `merge --no-ff`, trailers en los commits, `ia/decisiones.md` y puertas de calidad. La checklist pasa de commits sueltos a ramas por historia.
 - 2026-12-06 · OpenSpec inicializado para Claude Code con artefactos en español (`openspec/config.yaml` incluye el contexto del proyecto). Las reglas de trabajo con la IA quedan en `ia/README.md`. Rama `bootstrap` completa.
+- 2026-12-06 · HU-01: propuesta en OpenSpec (catálogo y carga inicial) y exploración de sus decisiones. Cambio: el UPC de 11 dígitos se rechaza en lugar de completarse con un cero (D-21); resultado esperado de la carga 107 cargadas, 2 duplicadas y 11 rechazadas (D-19 a D-23).
+- 2026-12-06 · HU-01 (implementación): la API usa NestJS 11 con Jest, no NestJS 12 con Vitest, porque el enunciado pide Jest (D-24). Se agrega un hook `pre-commit` versionado que ejecuta lint, tipos, pruebas y la validación de OpenSpec (D-25).
+- 2026-12-06 · HU-01: los autores de auditoría (`added_by`, `modified_by`) se guardan como texto y no como clave foránea a `users`, porque los autores del CSV no son usuarios de la aplicación (D-26).
+- 2026-12-06 · Se adoptan lineamientos de Clean Code y SOLID (`docs/lineamientos-de-codigo.md`) y una revisión con `/code-review high` antes de unir cada historia (D-27).
+- 2026-12-06 · HU-01 (carga): lectura tolerante del CSV, importación en una sola transacción, usuarios iniciales con hash y comando `npm run seed`. Se cambian `@nestjs/config` y `@nestjs/typeorm` a las líneas CommonJS de NestJS 11 (D-28) y se agregan pruebas de integración con una base temporal (D-29).
+- 2026-12-06 · HU-01 (documentación): README de la raíz con la puesta en marcha, las migraciones, la carga y las credenciales de ejemplo, verificado paso a paso sobre un clon limpio del repositorio y una base vacía. El README genérico de la API se reemplaza por un enlace.
+- 2026-12-06 · HU-01 (revisión): `/code-review high` sobre la rama encontró 7 hallazgos (4 importantes y 3 menores) y se resolvieron todos, cada uno con su prueba. El código de categoría ya no puede contener guion (D-19); un carácter nulo manda la fila a cuarentena; una comilla suelta en un campo se conserva como texto; los números de línea se calculan sobre el texto; y la configuración de usuarios se valida antes de abrir la transacción.
+- 2026-12-06 · HU-01 (cierre): puertas de calidad en verde (especificaciones, build, lint, tipos, 103 pruebas unitarias y 13 de integración) y recorrido de los 42 escenarios, publicado en `ia/verificaciones/HU-01.md`.

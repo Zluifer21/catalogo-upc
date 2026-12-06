@@ -22,6 +22,8 @@ Esta documentación solo registra conversaciones y decisiones que ocurrieron de 
 - Cada decisión relevante se registra en `decisiones.md`, con su motivo y la alternativa descartada.
 - Las propuestas se aprueban antes de implementarse; el orquestador revisa cada cambio antes de unirlo a `main`.
 - Convención de idioma: en inglés solo el código; commits, ramas, documentación y textos para el usuario en español.
+- El código sigue `../docs/lineamientos-de-codigo.md` (Clean Code y SOLID).
+- Antes de unir cada historia a `main` se ejecuta `/code-review high` y se resuelven los hallazgos pertinentes (D-27).
 - Nunca se incluyen secretos reales ni datos personales en el repositorio.
 
 ## Contenido de la carpeta
@@ -31,6 +33,9 @@ Esta documentación solo registra conversaciones y decisiones que ocurrieron de 
 | `planes/` | Plan maestro y diseños generados |
 | `prompts/` | Prompts usados, con resultado y evaluación |
 | `decisiones.md` | Registro de decisiones (D-01…) con motivo y alternativa descartada |
+| `../.githooks/` | Hook `pre-commit` con las validaciones antes de cada commit (ver su README) |
+| `verificaciones/` | Recorrido de los escenarios de cada historia contra el comportamiento real |
+| `../docs/` | Lineamientos de código: Clean Code, SOLID y convenciones de NestJS |
 
 ## Qué propuso la IA y qué se decidió
 
@@ -42,8 +47,19 @@ Esta documentación solo registra conversaciones y decisiones que ocurrieron de 
 | Aceptar `token` en el body como respaldo | Descartado | El token viaja solo en cookie o `Authorization: Bearer` (D-05) |
 | Token con expiración configurable y mensaje de login genérico | Aceptado | Reduce el riesgo de un token robado y la enumeración de usuarios (D-06) |
 | Mantener `.env` fuera de git y generar los secretos con un script | Descartado | Se implementó y se probó, pero el enunciado exige versionar el `.env`. Se versiona con valores solo de desarrollo y se documenta el motivo en el propio archivo (D-18) |
+| Completar con un cero los UPC de 11 dígitos (diseño inicial de HU-01) | Descartado | La exploración mostró que el único caso es un producto distinto del que colisionaría; se rechaza el UPC (D-21) |
 | Normalizar lo seguro del CSV y poner el resto en cuarentena | Aceptado | Cumple "no perder registros" sin romper la unicidad del UPC (D-11) |
 | Filas 111 y 118 del CSV a cuarentena | Aceptado | No se adivinan datos |
 | UPC como `CHAR(12)` en lugar de numérico | Aceptado | Evita perder ceros a la izquierda y colisiones (D-08) |
+
+| Una subcategoría pertenece a la categoría cuyo código es su prefijo (`LAC-LEC` → `LAC`) | Aceptado | El CSV no trae la relación; se verificó en las 120 filas y solo una la viola. Se descartó inferirla por mayoría de filas, que es más compleja y puede aprobar datos incorrectos (D-19) |
+| Los productos que ya existen no se sobrescriben al repetir la carga | Aceptado | Respeta las ediciones hechas luego desde el CRUD (D-20) |
+| Guardar las contraseñas con `bcryptjs` | Aceptado | JavaScript puro: el evaluador instala sin compilar binarios nativos (D-23) |
+| Versionar `data/productos.csv` | Aceptado | La carga lo necesita y el evaluador la reproduce sin pasos manuales (D-22) |
+| Guardar `added_by` y `modified_by` como texto y no como clave foránea a `users` | Aceptado | Los autores del CSV no son usuarios de la aplicación; una clave foránea rechazaría todas las filas (D-26) |
+| Instalar `@nestjs/config` 12 y `@nestjs/typeorm` 12 junto con NestJS 11 | Modificado | Son solo ESM y no cargan desde CommonJS en Node 20 ni en Jest. Se detectó con la primera prueba de integración y se pasó a las líneas 4 y 11 (D-28) |
+| Rechazar las filas con valores que no caben en el modelo, para que no aborten la carga | Aceptado | Un valor largo habría hecho fallar toda la transacción en vez de ir a cuarentena |
+
+| Revisión con `/code-review high` antes de unir HU-01 | Aceptado | Encontró 7 hallazgos (4 importantes y 3 menores) y se resolvieron todos: números de línea con CRLF, categoría ambigua, carácter nulo, comillas sueltas, configuración de usuarios fuera de la transacción, mensaje cuando faltan las migraciones y parámetros `readonly` |
 
 Esta tabla se amplía al cerrar cada historia.
