@@ -7,8 +7,8 @@
 
 ## 2. Describir la API
 
-- [ ] 2.1 Crear las clases de respuesta descriptivas (producto, página, categoría, subcategoría, error, salud y sesión) y anotar los DTO de entrada con sus propiedades, límites y ejemplos; verificar con una prueba de que las propiedades de cada clase coinciden con las de una respuesta real
-- [ ] 2.2 Anotar los controladores de autenticación, productos, categorías y salud: etiquetas, resúmenes en español, parámetros, respuestas, requisitos de seguridad, el rol exigido y la cabecera `X-Requested-With` en las escrituras; verificar abriendo `/docs-json` y revisando cada operación
+- [x] 2.1 Crear las clases de respuesta descriptivas (producto, página, categoría, subcategoría, error, salud y sesión) y anotar los DTO de entrada con sus propiedades, límites y ejemplos; verificar con una prueba de que las propiedades de cada clase coinciden con las de una respuesta real
+- [x] 2.2 Anotar los controladores de autenticación, productos, categorías y salud: etiquetas, resúmenes en español, parámetros, respuestas, requisitos de seguridad, el rol exigido y la cabecera `X-Requested-With` en las escrituras; verificar abriendo `/docs-json` y revisando cada operación
 
 ## 3. Pruebas de la documentación
 

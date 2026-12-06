@@ -1,8 +1,35 @@
+import { join } from 'node:path';
+import { ConfigService } from '@nestjs/config';
 import request from 'supertest';
-import { createTestApp, type TestApp } from './support/test-app';
+import { REPO_ROOT } from '../src/config/env-file';
+import { ImportService } from '../src/import/import.service';
+import { SeedUsersService } from '../src/users/seed-users.service';
+import {
+  ADMIN,
+  cookieOf,
+  createTestApp,
+  CSRF,
+  login,
+  MANAGER,
+  type TestApp,
+} from './support/test-app';
 import { createTestDatabase, type TestDatabase } from './support/test-database';
 
 const PATHS = ['/docs', '/docs-json'];
+const SEED_ENV = {
+  SEED_ADMIN_EMAIL: ADMIN.email,
+  SEED_ADMIN_PASSWORD: ADMIN.password,
+  SEED_MANAGER_EMAIL: MANAGER.email,
+  SEED_MANAGER_PASSWORD: MANAGER.password,
+};
+
+interface Schema {
+  $ref?: string;
+  properties?: Record<string, unknown>;
+}
+interface OpenApi {
+  components: { schemas: Record<string, Schema> };
+}
 
 describe('API documentation (integration)', () => {
   let database: TestDatabase;
@@ -131,6 +158,91 @@ describe('API documentation (integration)', () => {
         'Categorías',
         'Salud',
       ]);
+    });
+  });
+  describe('the response models match the real responses', () => {
+    let app: TestApp;
+    let document: OpenApi;
+    let cookie: string;
+
+    const server = () => app.getHttpServer();
+    const keysOf = (schema: string) =>
+      Object.keys(document.components.schemas[schema].properties ?? {}).sort();
+    const sorted = (value: object) => Object.keys(value).sort();
+
+    beforeAll(async () => {
+      await new ImportService(
+        database.dataSource,
+        new SeedUsersService(new ConfigService(SEED_ENV)),
+      ).importFile(join(REPO_ROOT, 'data', 'productos.csv'));
+      app = await createTestApp(database.dataSource, {
+        LOGIN_RATE_LIMIT: '1000',
+      });
+      document = (await request(server()).get('/docs-json')).body as OpenApi;
+      cookie = cookieOf(await login(app, ADMIN));
+    }, 90_000);
+
+    afterAll(() => app.close());
+
+    interface Page {
+      items: object[];
+    }
+
+    it('product, page, categories, subcategories and health', async () => {
+      const page = (
+        await request(server()).get('/products').set('Cookie', cookie)
+      ).body as Page;
+      expect(sorted(page)).toEqual(keysOf('ProductPageDto'));
+      expect(sorted(page.items[0])).toEqual(keysOf('ProductDto'));
+
+      const created = await request(server())
+        .post('/products')
+        .set(CSRF)
+        .set('Cookie', cookie)
+        .send({
+          upcCode: '012345678905',
+          upcDescription: 'Para la documentación',
+          categoryCode: 'LAC',
+          subCategoryCode: 'LAC-LEC',
+        });
+      expect(created.status).toBe(201);
+      expect(sorted(created.body as object)).toEqual(keysOf('ProductDto'));
+
+      const categories = (
+        await request(server()).get('/categories').set('Cookie', cookie)
+      ).body as object[];
+      expect(sorted(categories[0])).toEqual(keysOf('CategoryDto'));
+
+      const subs = (
+        await request(server())
+          .get('/categories/LAC/subcategories')
+          .set('Cookie', cookie)
+      ).body as object[];
+      expect(sorted(subs[0])).toEqual(keysOf('SubCategoryDto'));
+
+      const health = (await request(server()).get('/health')).body as object;
+      expect(sorted(health)).toEqual(keysOf('HealthDto'));
+    });
+
+    it('login, session and error bodies', async () => {
+      const session = await login(app, ADMIN);
+      expect(sorted(session.body as object)).toEqual(
+        keysOf('LoginResponseDto'),
+      );
+      expect(sorted((session.body as { user: object }).user)).toEqual(
+        keysOf('SessionUserDto'),
+      );
+
+      const me = await request(server()).get('/auth/me').set('Cookie', cookie);
+      expect(sorted(me.body as object)).toEqual(keysOf('SessionUserDto'));
+
+      const missing = await request(server())
+        .get('/products/999999')
+        .set('Cookie', cookie);
+      expect(missing.status).toBe(404);
+      expect(sorted(missing.body as object)).toEqual(
+        keysOf('ErrorResponseDto'),
+      );
     });
   });
 });
