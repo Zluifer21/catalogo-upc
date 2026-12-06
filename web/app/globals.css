@@ -26,3 +26,108 @@ body {
     sans-serif;
   line-height: 1.5;
 }
+
+h1 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.centrado {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 1rem;
+}
+
+.tarjeta {
+  display: flex;
+  width: 100%;
+  max-width: 24rem;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1.5rem;
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: 0.5rem;
+}
+
+.tarjeta h1 {
+  margin-bottom: 0.5rem;
+}
+
+label {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+input {
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+  border: 1px solid var(--borde);
+  border-radius: 0.375rem;
+}
+
+input[aria-invalid='true'] {
+  border-color: var(--error);
+}
+
+button {
+  padding: 0.5rem 1rem;
+  font: inherit;
+  font-weight: 600;
+  color: #fff;
+  cursor: pointer;
+  background: var(--primario);
+  border: 0;
+  border-radius: 0.375rem;
+}
+
+button:hover:not(:disabled) {
+  background: var(--primario-oscuro);
+}
+
+button:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
+
+.tarjeta button {
+  margin-top: 0.75rem;
+}
+
+.error-campo {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--error);
+}
+
+.error-formulario {
+  margin: 0.25rem 0 0;
+  padding: 0.5rem 0.75rem;
+  color: var(--error);
+  background: var(--error-fondo);
+  border-radius: 0.375rem;
+}
+
+.barra {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1.5rem;
+  background: var(--superficie);
+  border-bottom: 1px solid var(--borde);
+}
+
+.barra-sesion {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  color: var(--texto-suave);
+  font-size: 0.875rem;
+}
+
+.contenido {
+  padding: 1.5rem;
+}
