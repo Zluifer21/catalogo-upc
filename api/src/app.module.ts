@@ -4,6 +4,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { readDatabaseEnv } from './config/database-env';
 import { ENV_FILE_PATH } from './config/env-file';
 import { buildDataSourceOptions } from './database/data-source-options';
+import { AuthModule } from './auth/auth.module';
 import { ImportModule } from './import/import.module';
 
 @Module({
@@ -18,6 +19,7 @@ import { ImportModule } from './import/import.module';
         retryDelay: 1000,
       }),
     }),
+    AuthModule,
     ImportModule,
   ],
 })
