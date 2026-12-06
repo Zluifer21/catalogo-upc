@@ -18,8 +18,8 @@ El sistema SHALL exponer `GET /health`, sin sesión y sin efectos, que responda 
 - **THEN** la respuesta es la misma y no 401
 
 #### Scenario: Solo lectura
-- **WHEN** se llama a `/health` con un método distinto de `GET`
-- **THEN** la respuesta es 404
+- **WHEN** se llama a `/health` con un método distinto de `GET` o `HEAD`
+- **THEN** la respuesta es 404, y `HEAD` responde con el mismo código y sin cuerpo
 
 ### Requirement: Base de datos caída
 El sistema SHALL responder 503 con `{ "status": "error", "database": "down" }` cuando la base de datos no responde, y SHALL dar por caída la base que no responde en 2 segundos.
@@ -31,6 +31,10 @@ El sistema SHALL responder 503 con `{ "status": "error", "database": "down" }` c
 #### Scenario: Base lenta
 - **WHEN** la consulta no termina antes de 2 segundos
 - **THEN** la respuesta es 503 y la petición no queda abierta
+
+#### Scenario: Consultas acumuladas
+- **WHEN** la base de datos no contesta y llegan varias comprobaciones seguidas
+- **THEN** todas esperan a la misma consulta pendiente y no se encola una nueva por cada una
 
 #### Scenario: Recuperación
 - **WHEN** la base de datos vuelve a responder
@@ -52,7 +56,11 @@ El sistema SHALL ofrecer en `docker-compose.yml` un servicio `api`, en el perfil
 
 #### Scenario: Servicio sano
 - **WHEN** se levanta el perfil `app` con la base migrada
-- **THEN** el servicio `api` pasa a `healthy` y `/health` responde 200 en el puerto publicado
+- **THEN** el servicio `api` pasa a `healthy` y `/health` responde 200 en el puerto publicado; `healthy` significa que la base responde, no que el esquema esté migrado
+
+#### Scenario: Parada limpia
+- **WHEN** se detiene el servicio `api`
+- **THEN** el contenedor termina enseguida, sin esperar el tiempo de gracia de Docker
 
 #### Scenario: Base detenida
 - **WHEN** se detiene la base de datos con el servicio `api` en marcha

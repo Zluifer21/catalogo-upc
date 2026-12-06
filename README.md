@@ -296,6 +296,8 @@ La matriz completa está automatizada en `api/test/permissions.e2e-spec.ts` (cad
 | API y base de datos en funcionamiento | 200 | `{"status":"ok","database":"up"}` |
 | La base no responde, o tarda más de 2 segundos | 503 | `{"status":"error","database":"down"}` |
 
+También responde a `HEAD` (mismo código, sin cuerpo); cualquier otro método da 404. `healthy` significa que la base responde, no que el esquema esté migrado: por eso las migraciones se ejecutan antes de levantar el servicio.
+
 El cuerpo nunca incluye versiones, nombres de base ni mensajes del motor, tampoco fuera de producción: la ruta es pública. El motivo del fallo queda en el registro del servidor, junto con el identificador de la petición (`X-Request-Id`).
 
 ```bash
@@ -319,7 +321,7 @@ docker compose --profile app ps
 docker compose --profile app stop api
 ```
 
-La API del contenedor y la que se ejecuta con `npm` en el equipo usan el mismo puerto (`API_PORT`); no se levantan a la vez, o se cambia el puerto en `.env`. El contenedor usa `NODE_ENV=production`: los errores inesperados no muestran detalle técnico.
+La API del contenedor y la que se ejecuta con `npm` en el equipo usan el mismo puerto (`API_PORT`); no se levantan a la vez, o se cambia el puerto en `.env`. El contenedor usa `NODE_ENV=production`, de modo que los errores inesperados no muestran detalle técnico, y se detiene en un par de segundos porque un proceso `init` reenvía la señal de parada a la API.
 
 ## Pruebas y calidad
 
