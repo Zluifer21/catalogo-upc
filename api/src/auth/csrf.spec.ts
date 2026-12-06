@@ -72,4 +72,51 @@ describe('findCsrfProblem', () => {
       ),
     ).toBeNull();
   });
+
+  describe("with the API's own origin (documentation published)", () => {
+    const OWN = 'http://localhost:3000';
+
+    it('accepts the own origin when it is given', () => {
+      expect(
+        findCsrfProblem(
+          { method: 'POST', origin: OWN, requestedWith: 'swagger-ui' },
+          ORIGIN,
+          OWN,
+        ),
+      ).toBeNull();
+    });
+
+    it('still refuses a foreign origin', () => {
+      expect(
+        findCsrfProblem(
+          {
+            method: 'POST',
+            origin: 'https://evil.example',
+            requestedWith: 'x',
+          },
+          ORIGIN,
+          OWN,
+        ),
+      ).toBe('Origen no permitido');
+    });
+
+    it('refuses the own origin when it is not given', () => {
+      expect(
+        findCsrfProblem(
+          { method: 'POST', origin: OWN, requestedWith: 'x' },
+          ORIGIN,
+        ),
+      ).toBe('Origen no permitido');
+    });
+
+    it('still asks for the header', () => {
+      expect(
+        findCsrfProblem(
+          { method: 'POST', origin: OWN, requestedWith: undefined },
+          ORIGIN,
+          OWN,
+        ),
+      ).toMatch('X-Requested-With');
+    });
+  });
 });

@@ -31,6 +31,14 @@ export function ApiErrors(...statuses: number[]) {
   );
 }
 
+/** One error response with its own description, where the shared text does not fit. */
+export function ApiError(status: number, description: string) {
+  return ApiResponse({ status, description, type: ErrorResponseDto });
+}
+
+export const CSRF_REFUSED =
+  'Petición rechazada por la defensa CSRF: falta la cabecera `X-Requested-With` o el origen no está permitido.';
+
 /** Needs a session: the cookie or the bearer token, either one. */
 export function ApiSession() {
   return applyDecorators(

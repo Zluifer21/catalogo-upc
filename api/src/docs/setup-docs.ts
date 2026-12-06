@@ -63,17 +63,24 @@ export function buildOpenApiDocument(app: INestApplication) {
  * would fail to load its own files in some browsers. Everything else keeps the
  * full policy.
  */
-function relaxUpgradeRequests(
+export function relaxUpgradeRequests(
   _req: Request,
   res: Response,
   next: NextFunction,
 ) {
-  const policy = res.getHeader('Content-Security-Policy');
-  if (typeof policy === 'string') {
-    res.setHeader(
-      'Content-Security-Policy',
-      policy.replace(/;?upgrade-insecure-requests/, ''),
-    );
+  for (const header of [
+    'Content-Security-Policy',
+    'Content-Security-Policy-Report-Only',
+  ]) {
+    const policy = res.getHeader(header);
+    if (typeof policy !== 'string') continue;
+    const directives = policy
+      .split(';')
+      .map((directive) => directive.trim())
+      .filter(
+        (directive) => directive && directive !== 'upgrade-insecure-requests',
+      );
+    res.setHeader(header, directives.join(';'));
   }
   next();
 }

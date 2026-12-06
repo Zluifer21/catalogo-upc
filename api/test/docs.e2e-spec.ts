@@ -139,6 +139,66 @@ describe('API documentation (integration)', () => {
       expect(init.text).toContain('X-Requested-With');
     });
 
+    describe('"Try it out" from the interface (a browser sends Origin)', () => {
+      const own = { Host: 'api.local:3000', Origin: 'http://api.local:3000' };
+      const body = { username: ADMIN.email, password: ADMIN.password };
+
+      beforeAll(async () => {
+        await new ImportService(
+          database.dataSource,
+          new SeedUsersService(new ConfigService(SEED_ENV)),
+        ).importFile(join(REPO_ROOT, 'data', 'productos.csv'));
+      }, 60_000);
+
+      it("logs in from the API's own origin", async () => {
+        const response = await request(app.getHttpServer())
+          .post('/auth/login')
+          .set(own)
+          .set('X-Requested-With', 'swagger-ui')
+          .send(body);
+        expect(response.status).toBe(200);
+      });
+
+      it('still refuses a foreign origin and a missing header', async () => {
+        const foreign = await request(app.getHttpServer())
+          .post('/auth/login')
+          .set({ ...own, Origin: 'https://evil.example' })
+          .set('X-Requested-With', 'swagger-ui')
+          .send(body);
+        expect(foreign.status).toBe(403);
+
+        const noHeader = await request(app.getHttpServer())
+          .post('/auth/login')
+          .set(own)
+          .send(body);
+        expect(noHeader.status).toBe(403);
+      });
+
+      it('does not accept the own origin when the documentation is not published', async () => {
+        const previous = process.env.NODE_ENV;
+        process.env.NODE_ENV = 'production';
+        let production: TestApp;
+        try {
+          production = await createTestApp(database.dataSource);
+        } finally {
+          process.env.NODE_ENV = previous;
+        }
+        try {
+          const response = await request(production.getHttpServer())
+            .post('/auth/login')
+            .set(own)
+            .set('X-Requested-With', 'swagger-ui')
+            .send(body);
+          expect(response.status).toBe(403);
+          expect((response.body as { message: string }).message).toBe(
+            'Origen no permitido',
+          );
+        } finally {
+          await production.close();
+        }
+      });
+    });
+
     it('serves a document with title, description and the four tags', async () => {
       const { body } = (await request(app.getHttpServer()).get(
         '/docs-json',

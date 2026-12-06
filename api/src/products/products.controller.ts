@@ -28,10 +28,6 @@ import { ProductInputDto } from './dto/product-input.dto';
 import { ParseProductIdPipe } from './parse-product-id.pipe';
 import { ProductsService } from './products.service';
 
-/**
- * Reading needs a session; writing needs the admin role. The guards run
- * before validation, so a manager gets 403 whatever the body says.
- */
 const ID_PARAM = {
   name: 'id',
   type: Number,
@@ -40,6 +36,10 @@ const ID_PARAM = {
 } as const;
 const ADMIN_ONLY = ' Requiere el rol `admin`.';
 
+/**
+ * Reading needs a session; writing needs the admin role. The guards run
+ * before validation, so a manager gets 403 whatever the body says.
+ */
 @ApiTags(API_TAGS.products)
 @ApiSession()
 @Controller('products')

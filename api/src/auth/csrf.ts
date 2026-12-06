@@ -15,13 +15,19 @@ export interface CsrfRequest {
 export function findCsrfProblem(
   request: CsrfRequest,
   allowedOrigin: string,
+  /** The API's own origin, accepted only while its documentation is published. */
+  ownOrigin?: string,
 ): string | null {
   if (SAFE_METHODS.has(request.method.toUpperCase())) return null;
 
   if (!request.requestedWith?.trim()) {
     return 'Falta la cabecera X-Requested-With';
   }
-  if (request.origin !== undefined && request.origin !== allowedOrigin) {
+  if (
+    request.origin !== undefined &&
+    request.origin !== allowedOrigin &&
+    request.origin !== ownOrigin
+  ) {
     return 'Origen no permitido';
   }
   return null;

@@ -31,7 +31,13 @@ import { CurrentUser } from './decorators/current-user.decorator';
 import { Public } from './decorators/public.decorator';
 import { LoginDto } from './dto/login.dto';
 import { TokenService } from './token.service';
-import { ApiChangesData, ApiErrors, ApiSession } from '../docs/decorators';
+import {
+  ApiChangesData,
+  ApiError,
+  ApiErrors,
+  ApiSession,
+  CSRF_REFUSED,
+} from '../docs/decorators';
 import { LoginResponseDto, SessionUserDto } from '../docs/models';
 import { API_TAGS } from '../docs/setup-docs';
 
@@ -55,7 +61,13 @@ export class AuthController {
   @ApiBody({ type: LoginDto })
   @ApiOkResponse({ type: LoginResponseDto, description: 'Sesión iniciada.' })
   @ApiChangesData()
-  @ApiErrors(400, 401, 403, 429)
+  @ApiErrors(400)
+  @ApiError(
+    401,
+    'Credenciales inválidas: usuario inexistente, contraseña errónea o usuario dado de baja.',
+  )
+  @ApiError(403, CSRF_REFUSED)
+  @ApiErrors(429)
   @Public()
   @UseGuards(ThrottlerGuard)
   @Post('login')
@@ -83,7 +95,7 @@ export class AuthController {
   })
   @ApiNoContentResponse({ description: 'Sesión cerrada.' })
   @ApiChangesData()
-  @ApiErrors(403)
+  @ApiError(403, CSRF_REFUSED)
   @Public()
   @Post('logout')
   @HttpCode(204)

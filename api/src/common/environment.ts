@@ -8,3 +8,12 @@ export function showsErrorDetails(nodeEnv: string | undefined): boolean {
   const value = nodeEnv?.trim().toLowerCase();
   return value === 'development' || value === 'test';
 }
+
+/**
+ * The OpenAPI documentation is public while it is published, so it has its own
+ * named rule. Today it matches the error details; they may diverge later
+ * (a staging environment may show errors without publishing the contract).
+ */
+export function exposesApiDocs(nodeEnv: string | undefined): boolean {
+  return showsErrorDetails(nodeEnv);
+}

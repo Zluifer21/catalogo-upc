@@ -217,6 +217,30 @@ describe('API documentation contract (integration)', () => {
     });
   });
 
+  describe('error descriptions', () => {
+    const responseOf = (key: string, code: string) =>
+      operations().find((op) => op.key === key)!.operation.responses[code];
+
+    it('explains the login failures as they are, not as a session or role problem', () => {
+      expect(responseOf('POST /auth/login', '401').description).toContain(
+        'Credenciales',
+      );
+      expect(responseOf('POST /auth/login', '401').description).not.toMatch(
+        /sesión|admin/,
+      );
+      for (const key of ['POST /auth/login', 'POST /auth/logout']) {
+        expect(responseOf(key, '403').description).toContain('CSRF');
+        expect(responseOf(key, '403').description).not.toContain('admin');
+      }
+    });
+
+    it('keeps the role in the 403 of the admin operations', () => {
+      for (const key of ADMIN_ONLY) {
+        expect(responseOf(key, '403').description).toContain('`admin`');
+      }
+    });
+  });
+
   describe('trying it from the interface', () => {
     it('asks for X-Requested-With on every operation that changes data, and only there', () => {
       for (const { key, method, operation } of operations()) {
