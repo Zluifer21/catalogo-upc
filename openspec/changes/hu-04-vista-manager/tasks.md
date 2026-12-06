@@ -8,8 +8,8 @@
 
 ## 2. Matriz de pantallas de la web
 
-- [ ] 2.1 Escribir la prueba de componentes dirigida por tabla: las cuatro pantallas de productos con cada rol (administrador, manager, sin sesión) y lo que se ve o a dónde se redirige; verificar que pasa
-- [ ] 2.2 Verificar que detecta fallos reales rompiendo a propósito el ocultamiento de «Eliminar» en el detalle, el de «Editar» en el listado y la redirección del formulario de edición, y restaurando el código después
+- [x] 2.1 Escribir la prueba de componentes dirigida por tabla: las cuatro pantallas de productos con cada rol (administrador, manager, sin sesión) y lo que se ve o a dónde se redirige; verificar que pasa
+- [x] 2.2 Verificar que detecta fallos reales rompiendo a propósito el ocultamiento de «Eliminar» en el detalle, el de «Editar» en el listado y la redirección del formulario de edición, y restaurando el código después
 
 ## 3. Documentación
 
