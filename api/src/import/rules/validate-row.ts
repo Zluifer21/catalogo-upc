@@ -1,3 +1,8 @@
+import {
+  MAX_INTEGER,
+  MAX_LENGTH,
+  UPC_PATTERN,
+} from '../../catalog/product-rules';
 import { COLUMN, COLUMN_COUNT, type ValidProduct } from './types';
 
 /** Messages shown to the user in the import summary and stored per row. */
@@ -22,16 +27,6 @@ export const REASONS = {
   AUTHOR_TOO_LONG: 'nombre de autor demasiado largo',
 } as const;
 
-/** Column sizes of the database schema; a longer value would abort the load. */
-const MAX_LENGTH = {
-  description: 200,
-  category: 20,
-  subcategory: 30,
-  author: 100,
-} as const;
-
-const MAX_INTEGER = 2_147_483_647;
-const UPC_PATTERN = /^[0-9]{12}$/;
 const ID_PATTERN = /^[0-9]{1,10}$/;
 const ISO_UTC_PATTERN = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})Z$/;
 

@@ -8,6 +8,7 @@ import {
 } from '@testing-library/react';
 import LoginPage from '@/app/login/page';
 import HomePage from '@/app/page';
+import { PageShell } from '@/components/page-shell';
 import { apiRequest } from '@/lib/api-client';
 import { SessionProvider } from '@/lib/session';
 
@@ -165,10 +166,14 @@ describe('login page', () => {
   });
 });
 
-describe('home page', () => {
+describe('page shell (guard and header)', () => {
   it('recovers the session after a reload from /auth/me', async () => {
     fakeApi(ADMIN);
-    renderWithSession(<HomePage />);
+    renderWithSession(
+      <PageShell>
+        <p>contenido</p>
+      </PageShell>,
+    );
 
     expect(await screen.findByText(/admin@prueba.local/)).toBeTruthy();
     expect(screen.getByText(/Administrador/)).toBeTruthy();
@@ -178,13 +183,21 @@ describe('home page', () => {
 
   it('sends an anonymous visitor to the login', async () => {
     fakeApi();
-    renderWithSession(<HomePage />);
+    renderWithSession(
+      <PageShell>
+        <p>contenido</p>
+      </PageShell>,
+    );
     await waitFor(() => expect(replace).toHaveBeenCalledWith('/login'));
   });
 
   it('logs out through the API and returns to the login', async () => {
     const { fetchMock } = fakeApi(ADMIN);
-    renderWithSession(<HomePage />);
+    renderWithSession(
+      <PageShell>
+        <p>contenido</p>
+      </PageShell>,
+    );
 
     fireEvent.click(
       await screen.findByRole('button', { name: 'Cerrar sesión' }),
@@ -201,7 +214,11 @@ describe('home page', () => {
 
   it('keeps the session and says so when the API could not close it', async () => {
     fakeApi(ADMIN, { failLogout: true });
-    renderWithSession(<HomePage />);
+    renderWithSession(
+      <PageShell>
+        <p>contenido</p>
+      </PageShell>,
+    );
 
     fireEvent.click(
       await screen.findByRole('button', { name: 'Cerrar sesión' }),
@@ -224,7 +241,11 @@ describe('home page', () => {
 
   it('returns to the login when the session expires during use', async () => {
     const { endSession } = fakeApi(ADMIN);
-    renderWithSession(<HomePage />);
+    renderWithSession(
+      <PageShell>
+        <p>contenido</p>
+      </PageShell>,
+    );
     await screen.findByText(/admin@prueba.local/);
 
     endSession();
@@ -233,5 +254,13 @@ describe('home page', () => {
     });
 
     await waitFor(() => expect(replace).toHaveBeenCalledWith('/login'));
+  });
+});
+
+describe('home page', () => {
+  it('leads to the product list', async () => {
+    fakeApi(ADMIN);
+    renderWithSession(<HomePage />);
+    await waitFor(() => expect(replace).toHaveBeenCalledWith('/products'));
   });
 });

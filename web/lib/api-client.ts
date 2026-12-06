@@ -24,6 +24,8 @@ export class ApiError extends Error {
 export interface RequestOptions {
   method?: string;
   body?: unknown;
+  /** Lets the caller cancel a request that is no longer needed. */
+  signal?: AbortSignal;
 }
 
 let onUnauthorized: (() => void) | undefined;
@@ -54,7 +56,7 @@ async function readBody(response: Response): Promise<unknown> {
 
 export async function apiRequest<T = void>(
   path: string,
-  { method = 'GET', body }: RequestOptions = {},
+  { method = 'GET', body, signal }: RequestOptions = {},
 ): Promise<T> {
   const headers: Record<string, string> = {};
   if (!SAFE_METHODS.has(method.toUpperCase())) {
@@ -68,9 +70,12 @@ export async function apiRequest<T = void>(
       method,
       headers,
       credentials: 'same-origin',
+      signal,
       body: body === undefined ? undefined : JSON.stringify(body),
     });
-  } catch {
+  } catch (error) {
+    // A cancelled request is not a failure: the caller asked for it.
+    if ((error as { name?: string } | null)?.name === 'AbortError') throw error;
     throw new ApiError(0, NETWORK_ERROR_MESSAGE);
   }
 

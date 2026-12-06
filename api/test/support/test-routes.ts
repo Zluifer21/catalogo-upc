@@ -23,6 +23,15 @@ class TestRoutesController {
     return { ok: true };
   }
 
+  /** An unexpected failure, shaped like a database error, to test how errors are shown. */
+  @Public()
+  @Get('boom')
+  boom(): never {
+    throw Object.assign(new Error('fallo técnico interno'), {
+      detail: 'Key (upc_code)=(1) already exists.',
+    });
+  }
+
   @Public()
   @Get('public')
   readPublic() {

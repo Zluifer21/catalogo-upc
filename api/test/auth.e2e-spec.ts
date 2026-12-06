@@ -1,60 +1,27 @@
 import type { INestApplication } from '@nestjs/common';
-import { Test } from '@nestjs/testing';
 import { JwtService } from '@nestjs/jwt';
 import { hashSync } from 'bcryptjs';
 import request from 'supertest';
 import type { App } from 'supertest/types';
 import { DataSource } from 'typeorm';
-import { AppModule } from '../src/app.module';
 import { AUTH_CONFIG, type AuthConfig } from '../src/auth/auth.constants';
 import { TokenService } from '../src/auth/token.service';
-import { configureApp } from '../src/configure-app';
+import {
+  ADMIN,
+  cookieOf,
+  createTestApp,
+  CSRF,
+  INACTIVE,
+  login,
+  MANAGER,
+} from './support/test-app';
 import { createTestDatabase, type TestDatabase } from './support/test-database';
-import { TestRoutesModule } from './support/test-routes';
-
-const ADMIN = { email: 'admin@prueba.local', password: 'Admin123!' };
-const MANAGER = { email: 'manager@prueba.local', password: 'Manager123!' };
-const INACTIVE = { email: 'baja@prueba.local', password: 'Baja123!' };
-const CSRF = { 'X-Requested-With': 'e2e' };
 
 let database: TestDatabase;
 let dataSource: DataSource;
 
-async function createApp(
-  env: Record<string, string> = {},
-): Promise<INestApplication<App>> {
-  // ConfigModule never overrides variables that are already set.
-  process.env.POSTGRES_DB = dataSource.options.database as string;
-  const previous = Object.fromEntries(
-    Object.keys(env).map((key) => [key, process.env[key]]),
-  );
-  Object.assign(process.env, env);
-
-  const moduleRef = await Test.createTestingModule({
-    imports: [AppModule, TestRoutesModule],
-  }).compile();
-  const app = moduleRef.createNestApplication<INestApplication<App>>();
-  configureApp(app);
-  await app.init();
-
-  for (const [key, value] of Object.entries(previous)) {
-    if (value === undefined) delete process.env[key];
-    else process.env[key] = value;
-  }
-  return app;
-}
-
-async function login(app: INestApplication<App>, who = ADMIN) {
-  return request(app.getHttpServer())
-    .post('/auth/login')
-    .set(CSRF)
-    .send({ username: who.email, password: who.password });
-}
-
-function cookieOf(response: request.Response): string {
-  const cookies = response.headers['set-cookie'] as unknown as string[];
-  return cookies[0].split(';')[0];
-}
+const createApp = (env: Record<string, string> = {}) =>
+  createTestApp(dataSource, env);
 
 describe('Authentication (integration)', () => {
   let app: INestApplication<App>;
@@ -108,9 +75,13 @@ describe('Authentication (integration)', () => {
       });
       const inactive = await login(app, INACTIVE);
 
+      // Each response carries its own request id; everything else must match.
+      const withoutId = (body: object) => ({ ...body, requestId: undefined });
       for (const response of [wrongPassword, unknown, inactive]) {
         expect(response.status).toBe(401);
-        expect(response.body).toEqual(wrongPassword.body);
+        expect(withoutId(response.body as object)).toEqual(
+          withoutId(wrongPassword.body as object),
+        );
         expect(response.headers['set-cookie']).toBeUndefined();
       }
       expect((wrongPassword.body as { message: string }).message).toBe(
