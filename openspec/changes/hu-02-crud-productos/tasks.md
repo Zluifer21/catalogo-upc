@@ -24,11 +24,11 @@
 
 ## 5. Pantallas de la aplicación web
 
-- [ ] 5.1 Crear los tipos y las funciones de acceso a la API de productos y categorías, el componente de cabecera compartido, el guard de página y la redirección de `/` a `/products`; verificar con el build y con pruebas Jest de las funciones que arman la consulta y leen los parámetros de la URL
-- [ ] 5.2 Implementar el listado con paginación, búsqueda, filtros por categoría y subcategoría, estados de carga, error y vacío, y fechas en UTC; verificar con pruebas de componentes de los escenarios del spec
-- [ ] 5.3 Implementar el formulario de alta y edición con la validación del Front, las listas dependientes, el aviso de UPC duplicado, el manejo del 409 y del 400, y la auditoría de solo lectura; verificar con pruebas de la validación y de componentes
-- [ ] 5.4 Implementar el detalle, la eliminación con diálogo de confirmación, los avisos tras guardar y el ocultamiento de acciones al manager; verificar con pruebas de componentes, incluida la cancelación, el 404 al eliminar, la tecla Escape y la redirección del manager
-- [ ] 5.5 Verificar que las pruebas de la web detectan fallos reales rompiendo a propósito la cancelación de peticiones, la limpieza de la subcategoría y la confirmación de borrado, y restaurando el código después
+- [x] 5.1 Crear los tipos y las funciones de acceso a la API de productos y categorías, el componente de cabecera compartido, el guard de página y la redirección de `/` a `/products`; verificar con el build y con pruebas Jest de las funciones que arman la consulta y leen los parámetros de la URL
+- [x] 5.2 Implementar el listado con paginación, búsqueda, filtros por categoría y subcategoría, estados de carga, error y vacío, y fechas en UTC; verificar con pruebas de componentes de los escenarios del spec
+- [x] 5.3 Implementar el formulario de alta y edición con la validación del Front, las listas dependientes, el aviso de UPC duplicado, el manejo del 409 y del 400, y la auditoría de solo lectura; verificar con pruebas de la validación y de componentes
+- [x] 5.4 Implementar el detalle, la eliminación con diálogo de confirmación, los avisos tras guardar y el ocultamiento de acciones al manager; verificar con pruebas de componentes, incluida la cancelación, el 404 al eliminar, la tecla Escape y la redirección del manager
+- [x] 5.5 Verificar que las pruebas de la web detectan fallos reales rompiendo a propósito la cancelación de peticiones, la limpieza de la subcategoría y la confirmación de borrado, y restaurando el código después
 
 ## 6. Documentación
 
