@@ -224,16 +224,14 @@ describe('product detail', () => {
   it('shows «Editar» and «Eliminar» to an admin', async () => {
     renderPage(<ProductDetailPage />, { products });
     await screen.findByText('010433218194');
-    expect(
-      screen.getByRole('link', { name: 'Editar' }).getAttribute('href'),
-    ).toBe('/products/45/edit');
+    expect(screen.getByRole('button', { name: 'Editar' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Eliminar' })).toBeTruthy();
   });
 
   it('shows neither to a manager, who can still read it', async () => {
     renderPage(<ProductDetailPage />, { products, session: MANAGER });
     await screen.findByText('010433218194');
-    expect(screen.queryByRole('link', { name: 'Editar' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Editar' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Eliminar' })).toBeNull();
   });
 

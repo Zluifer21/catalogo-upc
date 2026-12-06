@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { DeleteDialog } from '@/components/delete-dialog';
+import { ProductFormDialog } from '@/components/product-form-dialog';
 import { ApiError } from '@/lib/api-client';
 import { formatUtc } from '@/lib/format';
 import { deleteProduct, getProduct, type Product } from '@/lib/products-api';
@@ -18,6 +19,9 @@ export function ProductDetail({ productId }: { productId: string }) {
   const { user } = useSession();
   const router = useRouter();
   const [loaded, setLoaded] = useState<Loaded | null>(null);
+  const [reloads, setReloads] = useState(0);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [editing, setEditing] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -41,7 +45,13 @@ export function ProductDetail({ productId }: { productId: string }) {
         }
       });
     return () => controller.abort();
-  }, [productId]);
+  }, [productId, reloads]);
+
+  function handleEdited() {
+    setEditing(false);
+    setNotice('Producto actualizado');
+    setReloads((n) => n + 1);
+  }
 
   async function handleDelete() {
     setDeleting(true);
@@ -83,9 +93,9 @@ export function ProductDetail({ productId }: { productId: string }) {
         <h2 id="titulo-detalle">{product.upcDescription}</h2>
         {user?.role === 'admin' && (
           <div className="acciones-formulario">
-            <Link className="boton" href={`/products/${product.id}/edit`}>
+            <button type="button" onClick={() => setEditing(true)}>
               Editar
-            </Link>
+            </button>
             <button
               type="button"
               className="peligro"
@@ -96,6 +106,12 @@ export function ProductDetail({ productId }: { productId: string }) {
           </div>
         )}
       </div>
+
+      {notice && (
+        <p role="status" className="aviso">
+          {notice}
+        </p>
+      )}
 
       <dl className="auditoria detalle">
         <dt>Código UPC</dt>
@@ -119,6 +135,14 @@ export function ProductDetail({ productId }: { productId: string }) {
       <p>
         <Link href="/products">Volver al listado</Link>
       </p>
+
+      {editing && (
+        <ProductFormDialog
+          productId={String(product.id)}
+          onSaved={handleEdited}
+          onClose={() => setEditing(false)}
+        />
+      )}
 
       {confirming && (
         <DeleteDialog

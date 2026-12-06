@@ -6,11 +6,11 @@ Actualmente crear un producto navega fuera del listado hacia una página dedicad
 
 ## What Changes
 
-- Reemplazar el enlace «Nuevo producto» en `/products` por un botón que abre un modal nativo `<dialog>` para crear productos sin salir del listado.
-- Eliminar la ruta dedicada `/products/new` (`web/app/products/new/page.tsx`) para mantener un único flujo de creación.
-- Cambiar el campo «Descripción» en `ProductForm` de `<input>` a `<textarea>` con límite `maxLength={200}` (aplica tanto al modal de alta como a `/products/[id]/edit`).
+- Reemplazar los enlaces «Nuevo producto» y «Editar» (en `/products` y `/products/[id]`) por botones que abren un único componente modal nativo `<dialog>` (`ProductFormDialog`) reutilizado tanto para crear como para editar productos sin salir de la pantalla actual.
+- Eliminar las rutas dedicadas `/products/new` (`web/app/products/new/page.tsx`) y `/products/[id]/edit` (`web/app/products/[id]/edit/page.tsx`) para mantener un único flujo modal de formulario.
+- Cambiar el campo «Descripción» en `ProductForm` de `<input>` a `<textarea>` con límite `maxLength={200}`.
 - Limitar el campo «Código UPC» en `ProductForm` con `maxLength={12}`, manteniendo la validación de formato al enviar.
-- Al crear un producto con éxito desde el modal: cerrar el modal, mostrar el aviso «Producto creado» y recargar el listado manteniendo el contexto del usuario.
+- Al crear o editar con éxito desde el modal: cerrar el modal, mostrar el aviso («Producto creado» o «Producto actualizado») y recargar el listado o el detalle.
 - Actualizar las pruebas unitarias y de pantallas por rol afectadas.
 
 ## Capabilities

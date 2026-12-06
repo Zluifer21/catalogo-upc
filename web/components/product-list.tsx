@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { DeleteDialog } from '@/components/delete-dialog';
-import { ProductCreateDialog } from '@/components/product-create-dialog';
+import { ProductFormDialog } from '@/components/product-form-dialog';
 import { ApiError } from '@/lib/api-client';
 import { formatUtc } from '@/lib/format';
 import {
@@ -131,14 +131,17 @@ export function ProductList() {
     return () => controller.abort();
   }, [params, requestKey]);
 
-  const [creating, setCreating] = useState(false);
+  const [formModal, setFormModal] = useState<
+    { mode: 'create' } | { mode: 'edit'; productId: string } | null
+  >(null);
   const [pendingDelete, setPendingDelete] = useState<Product | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
-  function handleCreated() {
-    setCreating(false);
-    setNotice(NOTICES.created);
+  function handleSaved() {
+    const mode = formModal?.mode;
+    setFormModal(null);
+    setNotice(mode === 'edit' ? NOTICES.updated : NOTICES.created);
     setReloads((n) => n + 1);
   }
 
@@ -214,7 +217,10 @@ export function ProductList() {
       <div className="encabezado-pagina">
         <h2 id="titulo-productos">Productos</h2>
         {isAdmin && (
-          <button type="button" onClick={() => setCreating(true)}>
+          <button
+            type="button"
+            onClick={() => setFormModal({ mode: 'create' })}
+          >
             Nuevo producto
           </button>
         )}
@@ -326,9 +332,18 @@ export function ProductList() {
                     <td className="acciones">
                       <Link href={`/products/${product.id}`}>Ver</Link>
                       {isAdmin && (
-                        <Link href={`/products/${product.id}/edit`}>
+                        <button
+                          type="button"
+                          className="enlace"
+                          onClick={() =>
+                            setFormModal({
+                              mode: 'edit',
+                              productId: String(product.id),
+                            })
+                          }
+                        >
                           Editar
-                        </Link>
+                        </button>
                       )}
                       {isAdmin && (
                         <button
@@ -377,10 +392,13 @@ export function ProductList() {
           </nav>
         </>
       )}
-      {creating && (
-        <ProductCreateDialog
-          onCreated={handleCreated}
-          onClose={() => setCreating(false)}
+      {formModal && (
+        <ProductFormDialog
+          productId={
+            formModal.mode === 'edit' ? formModal.productId : undefined
+          }
+          onSaved={handleSaved}
+          onClose={() => setFormModal(null)}
         />
       )}
       {pendingDelete && (

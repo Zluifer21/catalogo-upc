@@ -3,21 +3,24 @@
 import { useEffect, useRef, useState } from 'react';
 import { ProductForm } from '@/components/product-form';
 
-const TITLE_ID = 'dialogo-nuevo-producto-titulo';
+const TITLE_ID = 'dialogo-producto-titulo';
 
-interface ProductCreateDialogProps {
-  onCreated: () => void;
+interface ProductFormDialogProps {
+  /** Present when editing; absent when creating. */
+  productId?: string;
+  onSaved: () => void;
   onClose: () => void;
 }
 
 /**
- * Native modal <dialog> hosting ProductForm for creating a product without
- * leaving the list. Escape is ignored while a save request is in flight.
+ * Native modal <dialog> hosting ProductForm for creating or editing a product
+ * without leaving the current screen. Escape is ignored while saving.
  */
-export function ProductCreateDialog({
-  onCreated,
+export function ProductFormDialog({
+  productId,
+  onSaved,
   onClose,
-}: ProductCreateDialogProps) {
+}: ProductFormDialogProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [busy, setBusy] = useState(false);
 
@@ -41,8 +44,9 @@ export function ProductCreateDialog({
       }}
     >
       <ProductForm
+        productId={productId}
         titleId={TITLE_ID}
-        onSuccess={onCreated}
+        onSuccess={onSaved}
         onCancel={onClose}
         onSubmittingChange={setBusy}
       />

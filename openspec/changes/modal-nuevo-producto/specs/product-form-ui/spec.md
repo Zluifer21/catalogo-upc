@@ -6,27 +6,35 @@ Define el comportamiento de la interfaz web para dar de alta productos mediante 
 
 ## ADDED Requirements
 
-### Requirement: Modal de creación de producto desde el listado
-El listado de productos SHALL presentar el control «Nuevo producto» como un botón visible únicamente para usuarios con rol `admin` que abre un diálogo modal nativo para crear un producto sin abandonar `/products`, y la ruta dedicada `/products/new` MUST dejar de existir.
+### Requirement: Modal de creación y edición de producto
+El listado (`/products`) y el detalle (`/products/[id]`) SHALL abrir el mismo componente de diálogo modal nativo (`ProductFormDialog`) al pulsar «Nuevo producto» o «Editar» (controles visibles únicamente para `admin`), y las rutas dedicadas `/products/new` y `/products/[id]/edit` MUST dejar de existir.
 
 #### Scenario: Administrador abre el modal de creación
 - **WHEN** un usuario con rol `admin` pulsa el botón «Nuevo producto» en `/products`
-- **THEN** se abre un diálogo modal con el formulario de alta de producto y el listado permanece de fondo
+- **THEN** se abre el diálogo modal con el formulario de alta de producto y el listado permanece de fondo
 
-#### Scenario: Manager no ve el botón de creación
-- **WHEN** un usuario con rol `manager` visualiza `/products`
-- **THEN** el botón «Nuevo producto» no se muestra en la pantalla
+#### Scenario: Administrador abre el modal de edición desde el listado o el detalle
+- **WHEN** un usuario con rol `admin` pulsa el botón «Editar» en `/products` o en `/products/[id]`
+- **THEN** se abre el mismo diálogo modal cargado con los datos y auditoría del producto seleccionado
+
+#### Scenario: Manager no ve los botones de creación ni edición
+- **WHEN** un usuario con rol `manager` visualiza `/products` o `/products/[id]`
+- **THEN** los botones «Nuevo producto» y «Editar» no se muestran en la pantalla
 
 #### Scenario: Cancelar o cerrar con Escape limpia el formulario al reabrir
 - **WHEN** el administrador ingresa datos en el modal, cancela mediante el botón «Cancelar» o la tecla `Escape`, y vuelve a abrir «Nuevo producto»
 - **THEN** el modal se cierra al cancelar (salvo mientras una solicitud de guardado está en curso) y al reabrir muestra todos los campos vacíos y sin errores previos
 
-### Requirement: Creación exitosa desde el modal actualiza el listado
-Al guardar un producto válido desde el modal, el sistema SHALL cerrar el modal, mostrar el aviso de confirmación «Producto creado» en `/products` y recargar los datos de la tabla.
+### Requirement: Guardado exitoso desde el modal actualiza la pantalla actual
+Al guardar un producto válido desde el modal (alta o edición), el sistema SHALL cerrar el modal, mostrar el aviso de confirmación («Producto creado» o «Producto actualizado») y recargar los datos del listado o del detalle.
 
 #### Scenario: Alta exitosa recarga la tabla y muestra aviso
 - **WHEN** el administrador completa un producto válido en el modal y pulsa «Guardar» y la API responde con éxito
 - **THEN** el modal se cierra, se muestra el aviso «Producto creado» y el listado solicita nuevamente los productos a la API
+
+#### Scenario: Edición exitosa recarga los datos y muestra aviso
+- **WHEN** el administrador edita un producto desde el modal (en `/products` o `/products/[id]`) y la API responde con éxito
+- **THEN** el modal se cierra, se muestra el aviso «Producto actualizado» y la pantalla recarga los datos desde la API
 
 #### Scenario: Error de API mantiene el modal abierto y preserva los datos
 - **WHEN** el administrador envía el formulario desde el modal y la API responde con error (como 409, 400 o 403)

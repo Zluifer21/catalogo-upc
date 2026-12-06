@@ -7,7 +7,7 @@ import {
   waitFor,
   within,
 } from '@testing-library/react';
-import EditProductPage from '@/app/products/[id]/edit/page';
+import ProductDetailPage from '@/app/products/[id]/page';
 import ProductsPage from '@/app/products/page';
 import { SessionProvider } from '@/lib/session';
 import {
@@ -359,7 +359,7 @@ describe('new product modal', () => {
   });
 });
 
-describe('edit product form', () => {
+describe('edit product modal', () => {
   const products = [
     makeProduct(7, {
       upcCode: '010433218194',
@@ -372,9 +372,18 @@ describe('edit product form', () => {
     makeProduct(8),
   ];
 
-  it('loads the product into the form with UPC and textarea limits', async () => {
-    renderPage(<EditProductPage />, { products });
-    const upc = (await screen.findByLabelText(
+  async function openEditModalFromList(options: FakeOptions = {}) {
+    const api = renderPage(<ProductsPage />, { products, ...options });
+    await screen.findByText('Leche entera');
+    const row = screen.getByText('Leche entera').closest('tr')!;
+    fireEvent.click(within(row).getByRole('button', { name: 'Editar' }));
+    const dialog = await screen.findByRole('dialog');
+    return { api, dialog };
+  }
+
+  it('loads the product into the modal with UPC and textarea limits', async () => {
+    await openEditModalFromList();
+    const upc = (await formScope().findByLabelText(
       'Código UPC',
     )) as HTMLInputElement;
     await waitFor(() => expect(upc.value).toBe('010433218194'));
@@ -386,25 +395,32 @@ describe('edit product form', () => {
     expect(description.value).toBe('Leche entera');
 
     expect((field('Categoría') as HTMLSelectElement).value).toBe('LAC');
-    await screen.findByRole('option', { name: 'LAC-YOG' });
+    await formScope().findByRole('option', { name: 'LAC-YOG' });
     expect((field('Subcategoría') as HTMLSelectElement).value).toBe('LAC-LEC');
   });
 
-  it('shows the audit data as read-only text and does not send it', async () => {
-    const api = renderPage(<EditProductPage />, { products });
-    const audit = await screen.findByText('Dado de alta por');
+  it('shows the audit data as read-only text, updates in place and reloads the list', async () => {
+    const { api } = await openEditModalFromList();
+    const listsBefore = api.callsTo('/products?').length;
+    const audit = await formScope().findByText('Dado de alta por');
     expect(audit.nextElementSibling?.textContent).toBe('dhernandez');
-    expect(screen.getByText('2026-01-15 14:30 UTC')).toBeTruthy();
-    expect(screen.getByText('jlopez')).toBeTruthy();
-    expect(screen.queryByLabelText('Modificado por')).toBeNull();
+    expect(formScope().getByText('2026-01-15 14:30 UTC')).toBeTruthy();
+    expect(formScope().getByText('jlopez')).toBeTruthy();
+    expect(formScope().queryByLabelText('Modificado por')).toBeNull();
 
-    await screen.findByRole('option', { name: 'LAC-YOG' });
+    await formScope().findByRole('option', { name: 'LAC-YOG' });
     type('Descripción', 'Leche editada');
     save();
 
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(
+      (await screen.findByText('Producto actualizado')).getAttribute('role'),
+    ).toBe('status');
     await waitFor(() =>
-      expect(push).toHaveBeenCalledWith('/products?notice=updated'),
+      expect(api.callsTo('/products?').length).toBeGreaterThan(listsBefore),
     );
+    expect(push).not.toHaveBeenCalled();
+
     const [, init] = api.fetchMock.mock.calls.find(
       ([url, i]) => url === '/api/products/7' && i?.method === 'PUT',
     )!;
@@ -416,30 +432,52 @@ describe('edit product form', () => {
     ]);
   });
 
-  it('does not warn that the own UPC already exists', async () => {
-    const api = renderPage(<EditProductPage />, { products });
-    await waitFor(() => expect(api.callsTo('upcCode=')).toHaveLength(1));
-    await screen.findByRole('option', { name: 'LAC-YOG' });
-    expect(screen.queryByText(/ya existe/)).toBeNull();
+  it('edits from the detail screen using the same modal and refreshes the detail', async () => {
+    renderPage(<ProductDetailPage />, { products });
+    await screen.findByText('010433218194');
+    fireEvent.click(screen.getByRole('button', { name: 'Editar' }));
+    await formScope().findByRole('option', { name: 'LAC-YOG' });
+
+    type('Descripción', 'Leche desde detalle');
+    save();
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(
+      (await screen.findByText('Producto actualizado')).getAttribute('role'),
+    ).toBe('status');
+    expect(
+      await screen.findByRole('heading', { name: 'Leche desde detalle' }),
+    ).toBeTruthy();
   });
 
-  it('says so when the product does not exist', async () => {
-    routeId = '999';
-    renderPage(<EditProductPage />, { products });
-    expect(await screen.findByText('El producto no existe')).toBeTruthy();
-    expect(
-      screen
-        .getByRole('link', { name: 'Volver al listado' })
-        .getAttribute('href'),
-    ).toBe('/products');
+  it('does not warn that the own UPC already exists', async () => {
+    const { api } = await openEditModalFromList();
+    await waitFor(() => expect(api.callsTo('upcCode=')).toHaveLength(1));
+    await formScope().findByRole('option', { name: 'LAC-YOG' });
+    expect(formScope().queryByText(/ya existe/)).toBeNull();
+  });
+
+  it('says so when the product no longer exists and lets the user close the modal', async () => {
+    const api = renderPage(<ProductsPage />, { products });
+    await screen.findByText('Leche entera');
+    api.state.products = [makeProduct(8)];
+    const row = screen.getByText('Leche entera').closest('tr')!;
+    fireEvent.click(within(row).getByRole('button', { name: 'Editar' }));
+
+    expect(await formScope().findByText('El producto no existe')).toBeTruthy();
+    fireEvent.click(formScope().getByRole('button', { name: 'Cerrar' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 
   it('flags the UPC of another product on a 409 and keeps the values', async () => {
-    renderPage(<EditProductPage />, { products });
-    await screen.findByRole('option', { name: 'LAC-YOG' });
+    await openEditModalFromList();
+    await formScope().findByRole('option', { name: 'LAC-YOG' });
     type('Código UPC', makeProduct(8).upcCode);
     save();
-    expect(await screen.findByText('Este código UPC ya existe.')).toBeTruthy();
+    expect(
+      await formScope().findByText('Este código UPC ya existe.'),
+    ).toBeTruthy();
+    expect(screen.queryByRole('dialog')).not.toBeNull();
     expect((field('Código UPC') as HTMLInputElement).value).toBe(
       makeProduct(8).upcCode,
     );
