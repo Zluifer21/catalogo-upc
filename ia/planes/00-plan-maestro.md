@@ -21,6 +21,7 @@ catalogo-upc/
 ├─ api/            NestJS
 ├─ web/            Next.js
 ├─ ia/             README.md, prompts/, planes/
+├─ docs/           lineamientos-de-codigo.md
 ├─ docker-compose.yml
 ├─ .env            (valores solo de desarrollo; se versiona porque la prueba lo exige)
 └─ README.md
@@ -125,7 +126,7 @@ Códigos: 400 validación, 401 sin sesión, 403 rol insuficiente, 404 no existe,
 
 **Idioma:** en inglés solo el código (identificadores y comentarios del código fuente), por convención. Todo lo demás en español, porque quien revisa habla español: mensajes de commit y de merge, nombres de rama, interfaz, mensajes de validación y de error de la API, README, `ia/`, artefactos de OpenSpec y los comentarios de archivos de configuración (`.env`, `docker-compose.yml`, `.gitignore`). Se mantienen en inglés los términos fijos de herramientas: el tipo del Conventional Commit y las claves de los trailers.
 
-**Puertas antes de cada merge:** `openspec validate --strict`, build, lint, tests y prueba manual de los escenarios. Se marcan en el `tasks.md` del cambio. Este plan y `ia/` se actualizan antes del merge.
+**Puertas antes de cada merge:** `/code-review high` con sus hallazgos pertinentes resueltos, `openspec validate --strict`, build, lint, tests y prueba manual de los escenarios. Se marcan en el `tasks.md` del cambio. El código sigue `docs/lineamientos-de-codigo.md`. Este plan y `ia/` se actualizan antes del merge.
 
 **Evidencia en `ia/`:** `README.md` (modelo de trabajo y tabla Propuesta de la IA → Aceptado/Modificado/Descartado), `decisiones.md` (ADR con IDs), `prompts/` y `planes/`. Solo conversaciones reales, sin rutas locales ni datos personales. El enunciado (PDF y `.md`) no se publica; se cita por ID de historia.
 
@@ -162,3 +163,4 @@ Las diferencias respecto al enunciado se explican en la sección "Supuestos y de
 - 2026-12-06 · HU-01: propuesta en OpenSpec (catálogo y carga inicial) y exploración de sus decisiones. Cambio: el UPC de 11 dígitos se rechaza en lugar de completarse con un cero (D-21); resultado esperado de la carga 107 cargadas, 2 duplicadas y 11 rechazadas (D-19 a D-23).
 - 2026-12-06 · HU-01 (implementación): la API usa NestJS 11 con Jest, no NestJS 12 con Vitest, porque el enunciado pide Jest (D-24). Se agrega un hook `pre-commit` versionado que ejecuta lint, tipos, pruebas y la validación de OpenSpec (D-25).
 - 2026-12-06 · HU-01: los autores de auditoría (`added_by`, `modified_by`) se guardan como texto y no como clave foránea a `users`, porque los autores del CSV no son usuarios de la aplicación (D-26).
+- 2026-12-06 · Se adoptan lineamientos de Clean Code y SOLID (`docs/lineamientos-de-codigo.md`) y una revisión con `/code-review high` antes de unir cada historia (D-27).

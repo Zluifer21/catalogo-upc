@@ -22,6 +22,8 @@ Esta documentación solo registra conversaciones y decisiones que ocurrieron de 
 - Cada decisión relevante se registra en `decisiones.md`, con su motivo y la alternativa descartada.
 - Las propuestas se aprueban antes de implementarse; el orquestador revisa cada cambio antes de unirlo a `main`.
 - Convención de idioma: en inglés solo el código; commits, ramas, documentación y textos para el usuario en español.
+- El código sigue `../docs/lineamientos-de-codigo.md` (Clean Code y SOLID).
+- Antes de unir cada historia a `main` se ejecuta `/code-review high` y se resuelven los hallazgos pertinentes (D-27).
 - Nunca se incluyen secretos reales ni datos personales en el repositorio.
 
 ## Contenido de la carpeta
@@ -32,6 +34,7 @@ Esta documentación solo registra conversaciones y decisiones que ocurrieron de 
 | `prompts/` | Prompts usados, con resultado y evaluación |
 | `decisiones.md` | Registro de decisiones (D-01…) con motivo y alternativa descartada |
 | `../.githooks/` | Hook `pre-commit` con las validaciones antes de cada commit (ver su README) |
+| `../docs/` | Lineamientos de código: Clean Code, SOLID y convenciones de NestJS |
 
 ## Qué propuso la IA y qué se decidió
 

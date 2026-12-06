@@ -36,8 +36,9 @@
 
 ## 6. Cierre de la historia
 
-- [ ] 6.1 Ejecutar `openspec validate --strict`, `npm run build` y `npm test` y verificar que todo pasa
-- [ ] 6.2 Recorrer los escenarios de los dos specs contra el comportamiento real y verificar que cada uno se cumple o queda anotada la diferencia
+- [ ] 6.1 Ejecutar `/code-review high` sobre la rama, resolver los hallazgos pertinentes y anotar con su motivo los que se descartan
+- [ ] 6.2 Ejecutar `openspec validate --strict`, `npm run build` y `npm test` y verificar que todo pasa
+- [ ] 6.3 Recorrer los escenarios de los dos specs contra el comportamiento real y verificar que cada uno se cumple o queda anotada la diferencia
 
 ## Workflow follow-up
 

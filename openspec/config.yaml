@@ -14,6 +14,13 @@ context: |
   extras HU-E1 a HU-E3). Las decisiones de diseño vigentes están en ia/decisiones.md
   y el plan en ia/planes/00-plan-maestro.md; no contradecirlos sin registrar una
   nueva decisión.
+  Calidad: el código sigue docs/lineamientos-de-codigo.md (Clean Code y SOLID). Antes
+  de unir cada historia se ejecuta /code-review high y se resuelven los hallazgos
+  pertinentes (D-27).
+
+rules:
+  tasks:
+    - Cada historia termina con una tarea que ejecuta /code-review high y resuelve los hallazgos pertinentes antes del merge.
 
 # Per-artifact rules (optional)
 # Add custom rules for specific artifacts.
