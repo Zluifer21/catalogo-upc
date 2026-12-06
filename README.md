@@ -287,6 +287,42 @@ curl -s -X DELETE -H "Authorization: Bearer $TOKEN" -H 'X-Requested-With: curl' 
 
 La matriz completa está automatizada en `api/test/permissions.e2e-spec.ts` (cada ruta, cada identidad y cada forma de token, comprobando que el catálogo no cambia tras un rechazo) y en `web/tests/role-screens.spec.tsx` (cada pantalla con cada rol). Se ejecutan con `npm run test:e2e` en `api/` y `npm test` en `web/`.
 
+## Salud de la API
+
+`GET /health` informa si la API atiende y si la base de datos responde. No pide sesión, para que lo use un healthcheck, un balanceador o soporte.
+
+| Situación | Código | Cuerpo |
+|---|---|---|
+| API y base de datos en funcionamiento | 200 | `{"status":"ok","database":"up"}` |
+| La base no responde, o tarda más de 2 segundos | 503 | `{"status":"error","database":"down"}` |
+
+También responde a `HEAD` (mismo código, sin cuerpo); cualquier otro método da 404. `healthy` significa que la base responde, no que el esquema esté migrado: por eso las migraciones se ejecutan antes de levantar el servicio.
+
+El cuerpo nunca incluye versiones, nombres de base ni mensajes del motor, tampoco fuera de producción: la ruta es pública. El motivo del fallo queda en el registro del servidor, junto con el identificador de la petición (`X-Request-Id`).
+
+```bash
+# Con la API en marcha (npm run start:dev en api/)
+curl -s -w ' [%{http_code}]\n' http://localhost:3000/health
+```
+
+### La API en Docker (opcional)
+
+El servicio `api` de `docker-compose.yml` está en el perfil `app`, así que `docker compose up -d` sigue levantando solo la base. Usa `/health` como healthcheck: pasa a `healthy` cuando la base responde y a `unhealthy` si deja de hacerlo.
+
+```bash
+# Con la base levantada, migrada y cargada (ver «Puesta en marcha»):
+# construir, levantar y esperar a que el servicio esté healthy
+docker compose --profile app up -d --build --wait api
+
+# Estado del servicio y de su healthcheck
+docker compose --profile app ps
+
+# Detenerlo
+docker compose --profile app stop api
+```
+
+La API del contenedor y la que se ejecuta con `npm` en el equipo usan el mismo puerto (`API_PORT`); no se levantan a la vez, o se cambia el puerto en `.env`. El contenedor usa `NODE_ENV=production`, de modo que los errores inesperados no muestran detalle técnico, y se detiene en un par de segundos porque un proceso `init` reenvía la señal de parada a la API.
+
 ## Pruebas y calidad
 
 Desde `api/`:
@@ -307,11 +343,11 @@ Para ejecutar lint, tipos, pruebas y la validación de las especificaciones ante
 
 | Ruta | Contenido |
 |---|---|
-| `api/` | API en NestJS: autenticación, productos y categorías, entidades, migraciones y la carga inicial |
+| `api/` | API en NestJS: autenticación, productos y categorías, salud, entidades, migraciones y la carga inicial (con su `Dockerfile`) |
 | `web/` | Aplicación en Next.js: sesión y pantallas de productos |
 | `data/` | CSV con el catálogo inicial |
 | `docs/` | Lineamientos de código (Clean Code y SOLID) |
 | `ia/` | Uso de la IA: decisiones, planes y prompts |
 | `openspec/` | Especificaciones y cambios por historia de usuario |
 | `.githooks/` | Hook que valida cada commit |
-| `docker-compose.yml` | PostgreSQL (y Adminer, opcional) |
+| `docker-compose.yml` | PostgreSQL, y de forma opcional Adminer y la API en un contenedor |

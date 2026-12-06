@@ -9,6 +9,8 @@ async function bootstrap() {
   // instead of Nest printing a raw stack trace and aborting.
   const app = await NestFactory.create(AppModule, { abortOnError: false });
   configureApp(app);
+  // On SIGTERM (docker stop) Nest closes the HTTP server and the database pool.
+  app.enableShutdownHooks();
   const port = app.get(ConfigService).get<number>('API_PORT') ?? 3000;
   await app.listen(port);
 }
